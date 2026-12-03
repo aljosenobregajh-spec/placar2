@@ -96,6 +96,146 @@ add({
   sources: [{ t: 'Wikipedia — 2026 Campeonato Brasileiro Série D', u: 'https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_D' }, { t: 'O Curioso do Futebol — Regulamento da Série D 2026', u: 'https://www.ocuriosodofutebol.com.br/2026/02/regulamento-serie-d-2026-96-clubes-formato-cbf.html' }]
 });
 
+/* ---------- Temporada 2027 (Brasil + continentais) ---------- */
+// listas reais de 2027 (dez/2026) e construtores reaproveitados pelo Modo Brasil
+const BR27 = {
+  A: ['flamengo', 'palmeiras', 'cruzeiro', 'fluminense', 'bahia', 'athletico', 'santos', 'bragantino', 'vasco', 'atletico-mineiro', 'sao-paulo', 'corinthians', 'coritiba', 'vitoria', 'gremio', 'mirassol', 'novorizontino', 'juventude', 'vila-nova', 'fortaleza'],
+  B: ['remo', 'chapecoense', 'botafogo', 'internacional', 'maringa', 'santa-cruz', 'ferroviaria', 'inter-de-limeira', 'criciuma', 'atletico-go', 'crb', 'goias', 'sport', 'operario', 'sao-bernardo', 'botafogo-sp', 'athletic-mg', 'cuiaba', 'nautico', 'ceara'],
+  C: ['avai', 'londrina', 'america-mg', 'ponte-preta', 'uberlandia', 'asa-al', 'abc-fc', 'gama', 'goiatuba', 'nacional-am', 'anapolis', 'barra', 'botafogo-pb', 'brusque', 'caxias', 'figueirense', 'floresta', 'guarani', 'ituano', 'maranhao', 'paysandu', 'volta-redonda', 'ypiranga', 'amazonas'],
+  D: ['santa-cruz-ac', 'rio-branco-ac', 'humaita-ac', 'csa', 'murici', 'manaus', 'manauara', 'sao-jose-ap', 'santos-ap', 'trem', 'jacuipense', 'juazeirense', 'jequie', 'iguatu', 'ferroviario-ce', 'horizonte', 'maracana', 'sobradinho', 'ceilandia', 'capital-cf', 'brasiliense', 'porto-vitoria', 'rio-branco-vn', 'anapolina', 'jataiense', 'agro-go', 'crac', 'aparecidense', 'iape', 'moto-club-sao-luis', 'imperatriz', 'sampaio-correa-ma', 'pouso-alegre', 'urt', 'north', 'betim', 'tombense', 'operario-ms', 'bataguassu', 'ivinhema', 'mixto', 'luverdense', 'castanhal', 'cameta', 'aguia-de-maraba', 'tuna-luso', 'campinense', 'sousa', 'treze', 'serra-branca', 'retro', 'decisao', 'maguary-pe', 'atletico-piauiense', 'piaui', 'altos', 'fluminense-pi', 'sao-joseense', 'azuriz', 'foz-do-iguacu', 'cianorte', 'fc-cascavel', 'madureira', 'bangu', 'boavista-rj', 'portuguesa-rj', 'nova-iguacu', 'america-rn', 'potiguar-mossoro', 'guapore', 'rondoniense', 'porto-velho', 'bare', 'gremio-atletico-sampaio', 'sao-luiz', 'novo-hamburgo', 'gramadense', 'sao-jose-rs', 'guarany-de-bage', 'brasil-de-pelotas', 'camboriu', 'santa-catarina', 'joinville', 'marcilio-dias', 'sergipe', 'desportiva', 'confianca', 'itabaiana', 'portuguesa-sp', 'capivariano', 'primavera', 'sao-jose-sp', 'velo-clube', 'xv-de-piracicaba', 'tocantinopolis', 'uniao-atletico-to'],
+  Dstate: {"AC": ["santa-cruz-ac", "rio-branco-ac", "humaita-ac"], "AL": ["csa", "murici"], "AM": ["manaus", "manauara"], "AP": ["sao-jose-ap", "santos-ap", "trem"], "BA": ["jacuipense", "juazeirense", "jequie"], "CE": ["iguatu", "ferroviario-ce", "horizonte", "maracana"], "DF": ["sobradinho", "ceilandia", "capital-cf", "brasiliense"], "ES": ["porto-vitoria", "rio-branco-vn"], "GO": ["anapolina", "jataiense", "agro-go", "crac", "aparecidense"], "MA": ["iape", "moto-club-sao-luis", "imperatriz", "sampaio-correa-ma"], "MG": ["pouso-alegre", "urt", "north", "betim", "tombense"], "MS": ["operario-ms", "bataguassu", "ivinhema"], "MT": ["mixto", "luverdense"], "PA": ["castanhal", "cameta", "aguia-de-maraba", "tuna-luso"], "PB": ["campinense", "sousa", "treze", "serra-branca"], "PE": ["retro", "decisao", "maguary-pe"], "PI": ["atletico-piauiense", "piaui", "altos", "fluminense-pi"], "PR": ["sao-joseense", "azuriz", "foz-do-iguacu", "cianorte", "fc-cascavel"], "RJ": ["madureira", "bangu", "boavista-rj", "portuguesa-rj", "nova-iguacu"], "RN": ["america-rn", "potiguar-mossoro"], "RO": ["guapore", "rondoniense", "porto-velho"], "RR": ["bare", "gremio-atletico-sampaio"], "RS": ["sao-luiz", "novo-hamburgo", "gramadense", "sao-jose-rs", "guarany-de-bage", "brasil-de-pelotas"], "SC": ["camboriu", "santa-catarina", "joinville", "marcilio-dias"], "SE": ["sergipe", "desportiva", "confianca", "itabaiana"], "SP": ["portuguesa-sp", "capivariano", "primavera", "sao-jose-sp", "velo-clube", "xv-de-piracicaba"], "TO": ["tocantinopolis", "uniao-atletico-to"]},
+  CDB: { a: ['flamengo', 'palmeiras', 'cruzeiro', 'fluminense', 'bahia', 'athletico', 'santos', 'bragantino', 'vasco', 'atletico-mineiro', 'sao-paulo', 'corinthians', 'coritiba', 'vitoria', 'gremio', 'mirassol', 'novorizontino', 'juventude', 'vila-nova', 'fortaleza'], f3: ['sport', 'paysandu', 'anapolis', 'avai', 'maringa', 'uberlandia'], base: ['santa-cruz-ac', 'rio-branco-ac', 'galvez', 'crb', 'asa-al', 'csa', 'cse', 'santos-ap', 'sao-jose-ap', 'oratorio', 'nacional-am', 'amazonas', 'manaus', 'manauara', 'jacuipense', 'juazeirense', 'jequie', 'porto-ba', 'ceara', 'ferroviario-ce', 'floresta', 'maracana', 'gama', 'sobradinho', 'ceilandia', 'serra-es', 'vitoria-es', 'porto-vitoria', 'goias', 'atletico-go', 'anapolina', 'agro-go', 'iape', 'maranhao', 'sampaio-correa-ma', 'mixto', 'luverdense', 'sport-sinop', 'cuiaba', 'operario-ms', 'bataguassu', 'naviraiense', 'america-mg', 'pouso-alegre', 'north', 'urt', 'tombense', 'remo', 'cameta', 'castanhal', 'capitao-poco', 'botafogo-pb', 'sousa', 'treze', 'operario', 'londrina', 'sao-joseense', 'azuriz', 'parana-clube', 'nautico', 'retro', 'santa-cruz', 'decisao', 'piaui', 'atletico-piauiense', 'fluminense-pi', 'madureira', 'botafogo', 'bangu', 'volta-redonda', 'boavista-rj', 'nova-iguacu', 'america-rn', 'abc-fc', 'potiguar-mossoro', 'internacional', 'ypiranga', 'sao-luiz', 'novo-hamburgo', 'guapore', 'rondoniense', 'ji-parana', 'gremio-atletico-sampaio', 'bare', 'sao-raimundo-rr', 'barra', 'chapecoense', 'criciuma', 'marcilio-dias', 'primavera', 'portuguesa-sp', 'capivariano', 'guarani', 'botafogo-sp', 'uniao-sao-joao', 'sergipe', 'confianca', 'itabaiana', 'tocantinopolis', 'uniao-atletico-to', 'gurupi'] },
+  CDBstate: {"AC": ["santa-cruz-ac", "rio-branco-ac", "galvez"], "AL": ["crb", "asa-al", "csa", "cse"], "AP": ["santos-ap", "sao-jose-ap", "oratorio"], "AM": ["nacional-am", "amazonas", "manaus", "manauara"], "BA": ["bahia", "vitoria", "jacuipense", "juazeirense", "jequie", "porto-ba"], "CE": ["fortaleza", "ceara", "ferroviario-ce", "floresta", "maracana"], "DF": ["gama", "sobradinho", "ceilandia"], "ES": ["serra-es", "vitoria-es", "porto-vitoria"], "GO": ["goias", "atletico-go", "vila-nova", "anapolina", "agro-go", "anapolis"], "MA": ["iape", "maranhao", "sampaio-correa-ma"], "MT": ["mixto", "luverdense", "sport-sinop", "cuiaba"], "MS": ["operario-ms", "bataguassu", "naviraiense"], "MG": ["america-mg", "atletico-mineiro", "cruzeiro", "pouso-alegre", "north", "urt", "tombense", "uberlandia"], "PA": ["remo", "paysandu", "cameta", "castanhal", "capitao-poco"], "PB": ["botafogo-pb", "sousa", "treze"], "PR": ["athletico", "coritiba", "operario", "londrina", "sao-joseense", "azuriz", "parana-clube", "maringa"], "PE": ["sport", "nautico", "retro", "santa-cruz", "decisao"], "PI": ["piaui", "atletico-piauiense", "fluminense-pi"], "RJ": ["flamengo", "fluminense", "vasco", "madureira", "botafogo", "bangu", "volta-redonda", "boavista-rj", "nova-iguacu"], "RN": ["america-rn", "abc-fc", "potiguar-mossoro"], "RS": ["gremio", "juventude", "internacional", "ypiranga", "sao-luiz", "novo-hamburgo"], "RO": ["guapore", "rondoniense", "ji-parana"], "RR": ["gremio-atletico-sampaio", "bare", "sao-raimundo-rr"], "SC": ["avai", "barra", "chapecoense", "criciuma", "marcilio-dias"], "SP": ["primavera", "corinthians", "mirassol", "novorizontino", "palmeiras", "bragantino", "santos", "sao-paulo", "portuguesa-sp", "capivariano", "guarani", "botafogo-sp", "uniao-sao-joao"], "SE": ["sergipe", "confianca", "itabaiana"], "TO": ["tocantinopolis", "uniao-atletico-to", "gurupi"]},
+  LIB: { g: ['palmeiras', 'boca', 'belgrano', 'river', 'rosario-central', 'argentinos-juniors', 'independiente-rivadavia', 'flamengo', 'cruzeiro', 'fluminense', 'bahia', 'gremio', 'always-ready', 'bolivar', 'colo-colo', 'u-de-chile', 'junior', 'atletico-nacional', 'idv', 'cd-macara', 'olimpia', 'nacional-par', 'alianza-lima', 'universitario', 'penarol', 'liverpool-uru', 'carabobo', 'metropolitanos'], f2: ['platense', 'athletico', 'santos', 'the-strongest', 'coquimbo', 'catolica-chi', 'america-cali', 'santa-fe', 'sd-aucas', 'libertad-par', 'melgar', 'mvd-city', 'deportivo-tachira'], f1: ['blooming', 'catolica-ecu', 'recoleta-par', 'sport-huancayo', 'nacional-uru', 'deportivo-la-guaira'] },
+  SULA: { direct: ['bragantino', 'vasco', 'atletico-mineiro', 'sao-paulo', 'corinthians', 'coritiba', 'gimnasia-lp', 'velez', 'instituto', 'lanus', 'defensa', 'barracas-central'], f1: ['independiente-petrolero', 'jorge-wilstermann', 'aurora', 'nacional-potosi', 'everton-chi', 'palestino', 'limache', 'huachipato', 'once-caldas', 'medellin', 'deportivo-cali', 'tolima', 'ldu', 'barcelona-sc', 'libertad-ecu', 'guayaquil-city', 'trinidense', 'cerro-porteno', 'guarani-par', 'ameliano', 'sporting-cristal', 'cusco', 'deportivo-garcilaso', 'alianza-atletico', 'racing-uru', 'deportivo-maldonado', 'wanderers-uru', 'albion', 'academia-puerto-cabello', 'portuguesa', 'universidad-central', 'estudiantes-merida'] }
+};
+const BRB = {
+  serieA: (year, z = {}) => ({
+    phases: [league({ zones: z.zones || [zone(1, 4, Z.lib, 'Libertadores (fase de grupos)'), zone(5, 6, Z.prelib, 'Libertadores (2ª fase)'), zone(7, 12, Z.sula, 'Sul-Americana'), zone(17, 20, Z.rel, 'Rebaixamento')] })],
+    outcomes: [{ label: 'Rebaixados para a Série B', src: { phase: 0, pos: [17, 20] }, color: Z.rel }],
+    rules: ['20 clubes em turno e returno (38 rodadas); campeão é quem somar mais pontos.', 'Desempate: vitórias, saldo de gols, gols marcados, confronto direto.',
+      `Libertadores ${year + 1}: 1º a 4º e o campeão da Copa do Brasil na fase de grupos; os dois seguintes na 2ª fase. Se um classificado já tiver vaga (campeão da Copa do Brasil, da Libertadores ou da Sul-Americana), a vaga passa para o próximo da tabela.`,
+      `Sul-Americana ${year + 1}: os seis seguintes que não forem à Libertadores.`, 'Os quatro últimos caem para a Série B.']
+  }),
+  serieB: () => ({
+    phases: [
+      league({ zones: [zone(1, 2, Z.up, 'Acesso direto'), zone(3, 6, Z.prelib, 'Playoff de acesso'), zone(17, 20, Z.rel, 'Rebaixamento')] }),
+      { type: 'ko', name: 'Playoff de acesso', after: [0], teams: { phase: 0, pos: [3, 6] }, pairing: 'pairs', pairs: [[0, 3], [1, 2]], legs: 2, et: false, pens: false, better: true, maxRounds: 1, roundNames: ['Playoff'] }
+    ],
+    outcomes: [{ label: 'Acesso à Série A', src: { list: [{ phase: 0, pos: [1, 2] }, { phase: 1, winners: true }] } }, { label: 'Rebaixados para a Série C', src: { phase: 0, pos: [17, 20] }, color: Z.rel }],
+    rules: ['Turno e returno (38 rodadas). O 1º e o 2º sobem direto.', 'Playoff de acesso: 3º × 6º e 4º × 5º, em ida e volta; o melhor colocado decide em casa e passa com empate no agregado.', 'Os quatro últimos caem para a Série C.']
+  }),
+  // Série C de 24 (2027): turno único + quadrangulares + final
+  serieC24: () => ({
+    champion: { phase: 2 },
+    phases: [
+      league({ name: '1ª fase', legs: 1, zones: [zone(1, 8, Z.up, 'Quadrangulares'), zone(23, 24, Z.rel, 'Rebaixamento')] }),
+      { type: 'rr', name: 'Quadrangulares', after: [0], teams: { phase: 0, pos: [1, 8] }, groups: { method: 'pattern', pattern: [[0, 3, 4, 7], [1, 2, 5, 6]], names: ['Grupo B', 'Grupo C'] }, legs: 2, tiebreak: TB.BR, zonesEach: [zone(1, 2, Z.up, 'Acesso à Série B')] },
+      { type: 'ko', name: 'Final', after: [1], teams: { phase: 1, perGroup: [1, 1] }, seedBy: { campaign: [0, 1] }, legs: 2, et: false, pens: true }
+    ],
+    outcomes: [{ label: 'Acesso à Série B', src: { phase: 1, perGroup: [1, 2] } }, { label: 'Rebaixados para a Série D', src: { phase: 0, pos: [23, 24] }, color: Z.rel }],
+    rules: ['1ª fase: 24 clubes em turno único (23 rodadas). Os 8 primeiros vão aos quadrangulares; os 2 últimos caem para a Série D.',
+      'Quadrangulares: 1º, 4º, 5º e 8º em um; 2º, 3º, 6º e 7º no outro, em ida e volta. Os 2 primeiros de cada grupo sobem; os líderes fazem a final (ida e volta, pênaltis no empate).']
+  }),
+  // Série C de 28 (a partir de 2028): 2 grupos de 14
+  serieC28: () => ({
+    champion: { phase: 2 },
+    phases: [
+      { type: 'rr', name: '1ª fase', teams: { entry: 'main' }, groups: { count: 2, byRating: true }, legs: 2, tiebreak: TB.BR, zonesEach: [zone(1, 4, Z.up, 'Quadrangulares'), zone(12, 14, Z.rel, 'Rebaixamento')] },
+      { type: 'rr', name: 'Quadrangulares', after: [0], teams: { list: [{ phase: 0, group: 0, pos: [1, 4] }, { phase: 0, group: 1, pos: [1, 4] }] }, groups: { method: 'pattern', pattern: [[0, 3, 5, 6], [4, 7, 1, 2]], names: ['Quadrangular 1', 'Quadrangular 2'] }, legs: 2, tiebreak: TB.BR, zonesEach: [zone(1, 2, Z.up, 'Acesso à Série B')] },
+      { type: 'ko', name: 'Final', after: [1], teams: { phase: 1, perGroup: [1, 1] }, seedBy: { campaign: [0, 1] }, legs: 2, et: false, pens: true }
+    ],
+    outcomes: [{ label: 'Acesso à Série B', src: { phase: 1, perGroup: [1, 2] } }, { label: 'Rebaixados para a Série D', src: { phase: 0, perGroup: [12, 14] }, color: Z.rel }],
+    rules: ['1ª fase: 28 clubes em 2 grupos de 14, turno e returno no grupo. Os 4 primeiros de cada grupo vão aos quadrangulares; os 3 últimos de cada grupo caem.',
+      'Quadrangulares: 1º e 4º de um grupo com 2º e 3º do outro, em ida e volta. Os 2 primeiros sobem; os líderes fazem a final.'],
+    notes: ['A CBF confirmou 28 clubes em 2 grupos de 14 a partir de 2028, mas não detalhou o resto. O modelo usa turno e returno nos grupos, quadrangulares como em 2027 e 6 rebaixados (para manter 28 com os 6 acessos da Série D).']
+  }),
+  serieD: () => ({
+    champion: { phase: 1 },
+    phases: [
+      { type: 'rr', name: 'Fase de grupos', teams: { entry: 'main' }, groups: { count: 16, byRating: true }, legs: 2, tiebreak: TB.BR, zonesEach: [zone(1, 4, Z.up, 'Mata-mata')] },
+      { type: 'ko', name: 'Mata-mata', after: [0], pairing: 'crossGroups', teams: { phase: 0, groupTop: 4 }, legs: 2, et: false, pens: true, seedBy: { campaign: [0, 1] }, reseedAt: 3 },
+      { type: 'ko', name: 'Playoffs de acesso', after: [{ phase: 1, round: 3 }], teams: { phase: 1, roundLosers: 3, sortBy: { campaign: [0, 1] } }, pairing: 'pairs', pairs: [[0, 3], [1, 2]], legs: 2, et: false, pens: false, better: true, maxRounds: 1, roundNames: ['Playoff'] }
+    ],
+    outcomes: [{ label: 'Acesso à Série C', src: { list: [{ phase: 1, roundParticipants: 4 }, { phase: 2, winners: true }] } }],
+    rules: ['96 clubes em 16 grupos de seis, em turno e returno. Os 4 primeiros de cada grupo avançam (64).', 'Mata-mata em ida e volta; empate vai aos pênaltis. A partir das quartas, a campanha geral define o mando.',
+      'Acesso: os 4 semifinalistas sobem; os 4 eliminados nas quartas jogam playoffs pelas 2 últimas vagas.'],
+    notes: ['Os grupos reais são regionais; aqui são sorteados por potes de força.']
+  }),
+  // Copa do Brasil: fases 1 a 4 em jogo único na casa do pior ranqueado; Série A entra na 5ª fase
+  copa: e => {
+    const B = e.base.length, x = 2 * (B - 84), R = { rating: true };
+    const one = { legs: 1, et: false, pens: true, hostWorse: true, maxRounds: 1, pairing: 'halves' };
+    return {
+      champion: { phase: 5 },
+      phases: [
+        { type: 'ko', name: '1ª fase', teams: { entry: 'base', sortBy: R, take: [B - x, B] }, ...one, roundNames: ['1ª fase'] },
+        { type: 'ko', name: '2ª fase', after: [0], teams: { list: [{ entry: 'base', sortBy: R, take: [0, B - x] }, { phase: 0, winners: true }], sortBy: R }, ...one, roundNames: ['2ª fase'] },
+        { type: 'ko', name: '3ª fase', after: [1], teams: { list: [{ phase: 1, winners: true }, { entry: 'f3' }], sortBy: R }, ...one, roundNames: ['3ª fase'] },
+        { type: 'ko', name: '4ª fase', after: [2], teams: { phase: 2, winners: true, sortBy: R }, ...one, roundNames: ['4ª fase'] },
+        { type: 'ko', name: '5ª fase', after: [3], teams: { list: [{ entry: 'a' }, { phase: 3, winners: true }], sortBy: R }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['5ª fase'] },
+        { type: 'ko', name: 'Mata-mata', after: [4], teams: { phase: 4, winners: true, sortBy: R }, pairing: 'halves', legs: 2, et: false, pens: true,
+          final: { legs: 1, neutral: true, et: false, pens: true }, roundNames: ['Oitavas de final', 'Quartas de final', 'Semifinal', 'Final'] }
+      ],
+      rules: [`${B + e.f3.length + e.a.length} clubes. Fases 1 a 4 em jogo único, na casa do clube de pior ranking; empate vai direto aos pênaltis.`,
+        `1ª fase: os ${x} clubes de menor ranking. 2ª fase: os outros ${B - x} + vencedores. 3ª fase: entram ${e.f3.length} clubes (campeões das copas regionais, da Série C e da Série D).`,
+        '5ª fase: entram os 20 clubes da Série A, em ida e volta. Oitavas, quartas e semifinal em ida e volta, sem gol fora (pênaltis no empate).', 'Final em jogo único, em campo neutro. O campeão vai à fase de grupos da Libertadores.'],
+      notes: ['Os sorteios reais usam potes pelo Ranking Nacional de Clubes da CBF; aqui os potes seguem a força dos clubes no site (metade mais forte contra a mais fraca).']
+    };
+  },
+  // Libertadores: 3 fases prévias + grupos + mata-mata
+  lib: () => ({
+    champion: { phase: 4 },
+    phases: [
+      { type: 'ko', name: '1ª fase', teams: { entry: 'f1', sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['1ª fase'] },
+      { type: 'ko', name: '2ª fase', after: [0], teams: { list: [{ entry: 'f2' }, { phase: 0, winners: true }], sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['2ª fase'] },
+      { type: 'ko', name: '3ª fase', after: [1], teams: { phase: 1, winners: true, sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['3ª fase'] },
+      { type: 'rr', name: 'Fase de grupos', after: [2], teams: { list: [{ entry: 'g' }, { phase: 2, winners: true }] }, groups: { count: 8, byRating: true }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 2, Z.lib, 'Oitavas de final'), zone(3, 3, Z.sula, 'Playoffs da Sul-Americana')] },
+      { type: 'ko', name: 'Mata-mata', after: [3], teams: { phase: 3, perGroup: [1, 2] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
+    ],
+    outcomes: [{ label: 'Eliminados na 3ª fase (vão à Sul-Americana)', src: { phase: 2, roundLosers: 0 }, color: Z.sula }, { label: '3ºs colocados (vão à Sul-Americana)', src: { phase: 3, perGroup: [3, 3] }, color: Z.sula }],
+    rules: ['47 clubes. 1ª fase (6 clubes), 2ª fase (16) e 3ª fase (8), em ida e volta; os 4 vencedores da 3ª fase completam os 32 da fase de grupos e os 4 eliminados vão à Sul-Americana.',
+      'Fase de grupos: 8 grupos de 4, ida e volta. Os 2 primeiros avançam; o 3º vai aos playoffs da Sul-Americana.',
+      'Mata-mata em ida e volta, sem gol fora (pênaltis no empate). Final em jogo único em campo neutro, com prorrogação e pênaltis.']
+  }),
+  // Sul-Americana: 1ª fase entre clubes do mesmo país + grupos + playoffs + mata-mata
+  sula: () => ({
+    champion: { phase: 3 },
+    phases: [
+      { type: 'ko', name: '1ª fase', teams: { entry: 'f1' }, pairing: 'pairs', pairs: Array.from({ length: 8 }, (_, k) => [[4 * k, 4 * k + 3], [4 * k + 1, 4 * k + 2]]).flat(), legs: 1, et: false, pens: true, maxRounds: 1, roundNames: ['1ª fase'] },
+      { type: 'rr', name: 'Fase de grupos', after: [0], confirm: { role: 'libF3', label: 'eliminados na 3ª fase da Libertadores', count: 4 }, teams: { list: [{ entry: 'direct' }, { phase: 0, winners: true }, { entry: 'libF3' }] }, groups: { count: 8, byRating: true }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 1, Z.lib, 'Oitavas de final'), zone(2, 2, Z.prelib, 'Playoffs')] },
+      { type: 'ko', name: 'Playoffs', after: [1], confirm: { role: 'lib3', label: '3ºs colocados da Libertadores', count: 8 }, teams: { list: [{ phase: 1, perGroup: [2, 2] }, { entry: 'lib3' }] }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['Playoffs'] },
+      { type: 'ko', name: 'Mata-mata', after: [2], teams: { list: [{ phase: 1, perGroup: [1, 1] }, { phase: 2, winners: true }] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
+    ],
+    rules: ['1ª fase: 32 clubes dos outros 8 países, em jogo único entre clubes do mesmo país (4º × 1º e 3º × 2º, na casa do melhor).',
+      'Fase de grupos: 12 clubes de Brasil e Argentina + 16 vencedores da 1ª fase + 4 eliminados na 3ª fase da Libertadores; 8 grupos de 4, ida e volta. O 1º vai às oitavas; o 2º joga os playoffs.',
+      'Playoffs: 2ºs colocados × 3ºs da Libertadores, ida e volta. Oitavas: líderes × vencedores dos playoffs.', 'Mata-mata em ida e volta (pênaltis no empate); final única em campo neutro.']
+  })
+};
+globalThis.BR27 = BR27; globalThis.BRB = BRB;
+const SRC27 = {
+  a: { t: 'O Tempo — rebaixados e classificados do Brasileirão 2026', u: 'https://www.otempo.com.br/sports/futebol-nacional/2026/12/2/com-botafogo-e-inter-rebaixados-veja-quem-se-classificou-para-libertadores-e-a-sul-americana' },
+  b: { t: 'ABCD Jornal — os 20 clubes da Série B 2027', u: 'https://abcdjornal.com.br/esporte/noticia/2026/12/03/serie-b-2027-tera-os-gigantes-inter-e-botafogo-confira-todos-os-times/' },
+  c: { t: 'DOL — formato da Série C 2027', u: 'https://dol.com.br/esporte/esporte-brasil/965274/serie-c-de-2027-tera-mais-clubes-e-jogos-veja-todos-os-detalhes' },
+  d: { t: 'Netlusa — os 96 clubes da Série D 2027', u: 'https://netlusa.com.br/noticias-da-portuguesa/serie-d-de-2027-tem-os-96-participantes-definidos' },
+  cdb: { t: 'NN1 — classificados e formato da Copa do Brasil 2027', u: 'https://nn1.com.br/2026/12/3/com-asa-crb-csa-e-cse-veja-os-classificados-e-como-sera-a-copa-do-brasil-2027' },
+  lib: { t: 'CNN Brasil — classificados para a Libertadores 2027', u: 'https://www.cnnbrasil.com.br/esportes/futebol/futebol-internacional/libertadores-da-america/libertadores-de-2027-ja-conta-com-35-times-classificados-veja-a-lista/' }
+};
+const B27 = (id, name, crest, short, entries, built, extra = {}) => add({ id, name, group: 'Brasil 2027', crest, short, icon: extra.icon || 'league', entries, roles: extra.roles || { main: 'Clubes' }, build: () => built, phases: built.phases, champion: built.champion || { phase: 0 }, outcomes: built.outcomes, rules: built.rules, notes: [...(built.notes || []), ...(extra.notes || [])], sources: extra.sources || [] });
+B27('brasileirao-2027', 'Brasileirão Série A 2027', 'assets/logos/brasileirao-serie-a.png', 'Pontos corridos · 20 clubes · 38 rodadas', { main: BR27.A }, BRB.serieA(2027), { sources: [SRC27.a] });
+B27('serieb-2027', 'Brasileirão Série B 2027', 'assets/logos/brasileirao-serie-b.png', 'Pontos corridos + playoff de acesso · 20 clubes', { main: BR27.B }, BRB.serieB(), { sources: [SRC27.b] });
+B27('seriec-2027', 'Brasileirão Série C 2027', 'assets/logos/brasileirao-serie-c.png', '24 clubes · turno único + quadrangulares + final', { main: BR27.C }, BRB.serieC24(), { icon: 'groups', sources: [SRC27.c] });
+B27('seried-2027', 'Brasileirão Série D 2027', 'assets/logos/brasileirao-serie-d.png', '96 clubes · 16 grupos + mata-mata · 6 acessos', { main: BR27.D }, BRB.serieD(), { icon: 'groups', sources: [SRC27.d] });
+B27('copa-do-brasil-2027', 'Copa do Brasil 2027', 'assets/logos/copa-do-brasil.png', '127 clubes · 9 fases · final única', { a: BR27.CDB.a, f3: BR27.CDB.f3, base: BR27.CDB.base }, BRB.copa(BR27.CDB),
+  { icon: 'knockout', roles: { a: 'Série A (entram na 5ª fase)', f3: 'Entram na 3ª fase', base: 'Estaduais e seletivas (1ª e 2ª fases)' }, sources: [SRC27.cdb],
+    notes: ['A CBF fala em 128 clubes, mas um classificado ainda não foi divulgado. As vagas das copas Fares Lopes (CE), Paraíba e MS ainda estão em disputa: usei Maracanã, Treze e Naviraiense.'] });
+B27('libertadores-2027', 'Copa Libertadores 2027', 'assets/logos/copa-libertadores.png', '47 clubes · 3 fases prévias + grupos + mata-mata', BR27.LIB, BRB.lib(),
+  { icon: 'groups', roles: { g: 'Fase de grupos', f2: '2ª fase', f1: '1ª fase' }, sources: [SRC27.lib],
+    notes: ['Vagas ainda abertas em dez/2026 foram deduzidas pela situação atual de cada liga: River (Clausura argentino), Universidad Católica (playoff chileno), América de Cali e Santa Fe (Colômbia), Aucas (Equador), Nacional (Copa AUF), Liverpool (final uruguaia), The Strongest e Blooming (Bolívia). Palmeiras e Boca entram como campeões da Libertadores e da Sul-Americana 2026.'] });
+B27('sudamericana-2027', 'Copa Sul-Americana 2027', 'assets/logos/copa-sudamericana.png', '32 na 1ª fase + 12 diretos + 12 da Libertadores', { direct: BR27.SULA.direct, f1: BR27.SULA.f1, libF3: ['the-strongest', 'melgar', 'deportivo-tachira', 'coquimbo'], lib3: ['always-ready', 'bolivar', 'cd-macara', 'carabobo', 'metropolitanos', 'universitario', 'liverpool-uru', 'olimpia'] }, BRB.sula(),
+  { icon: 'groups', roles: { direct: 'Brasil e Argentina (fase de grupos)', f1: '1ª fase (4 por país, em ordem)', libF3: 'Eliminados na 3ª fase da Libertadores', lib3: '3ºs colocados da Libertadores' }, sources: [SRC27.lib],
+    notes: ['Os clubes vindos da Libertadores são confirmados por você antes da fase de grupos e dos playoffs (no Modo Brasil isso é automático). Vagas ainda abertas foram deduzidas pela tabela atual de cada país.'] });
+
 add({
   id: 'nordeste-2026', name: 'Copa do Nordeste 2026', group: 'Brasil', crest: 'assets/logos/lg-copa-do-nordeste.png', icon: 'groups', short: '20 clubes · 4 grupos (A×B, C×D) + mata-mata',
   entries: {
@@ -1365,5 +1505,5 @@ const CRESTS = {
 };
 T_.forEach(t => { if (!t.crest && CRESTS[t.id]) t.crest = `assets/logos/${CRESTS[t.id]}.png`; });
 
-return { TEMPLATES: T_, TEMPLATE_GROUPS: ['Brasil', 'Estaduais', 'América do Sul', 'Ligas europeias', 'Segundas divisões', 'Copas europeias', 'Outras ligas', 'Seleções · UEFA', 'Seleções · Conmebol', 'Seleções · Concacaf', 'Seleções · CAF', 'Seleções · AFC', 'Seleções · OFC'] };
+return { TEMPLATES: T_, TEMPLATE_GROUPS: ['Brasil 2027', 'Brasil', 'Estaduais', 'América do Sul', 'Ligas europeias', 'Segundas divisões', 'Copas europeias', 'Outras ligas', 'Seleções · UEFA', 'Seleções · Conmebol', 'Seleções · Concacaf', 'Seleções · CAF', 'Seleções · AFC', 'Seleções · OFC'] };
 })();

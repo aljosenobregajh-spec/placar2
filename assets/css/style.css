@@ -768,6 +768,7 @@ button.chip { cursor: pointer; font-family: inherit; }
 .wc-group h5 { margin-bottom: 2px; }
 @media (max-width: 640px) {
   .nav-x { display: none; }
+  #navlinks a[data-r=""] { display: none; }
   .wc-groups { grid-template-columns: 1fr 1fr; gap: 8px; }
   .wc-group { padding: 10px; }
   .wc-group .team { font-size: 12.5px; gap: 6px; }
@@ -869,3 +870,35 @@ button.chip { cursor: pointer; font-family: inherit; }
 .grp-cross h4 { font-size: 14px; margin: 0 0 8px 4px; }
 .games.cmp.two { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
 @media (max-width: 640px) { .games.cmp.two { grid-template-columns: 1fr; } }
+
+/* ================= Modo Brasil ================= */
+.br-tabs { margin-top: 0; }
+.br-tabs a { padding: 10px 16px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.br-tabs a:hover { color: var(--ink); }
+.br-tabs a.on { color: var(--ink); border-bottom-color: var(--leaf); font-weight: 500; }
+.br-done { display: inline-flex; }
+.br-promo { grid-template-columns: 190px 1fr auto; }
+.br-promo-logos { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.br-promo-logos img { width: 52px !important; height: 52px; object-fit: contain; }
+.br-hero .badge img { width: 70%; height: 70%; object-fit: contain; }
+.br-hero { margin-bottom: 22px; }
+.br-note { margin: 0 0 4px; }
+.br-berths { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.br-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.br-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.br-list li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-list li small { color: var(--ink-2); font-size: 12.5px; text-align: right; }
+.br-list li small.wc-up, .br-list li small.wc-down { font-weight: 600; }
+.br-hall td small { display: block; }
+@media (max-width: 720px) {
+  .br-promo { grid-template-columns: 1fr; }
+  .br-promo-logos { justify-content: flex-start; }
+  .br-tabs a { padding: 10px 12px; }
+}
+
+.br-int { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.br-int-row { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.br-int-row:hover { border-color: var(--ink-3); }
+.br-int-row .nm { flex: 1; min-width: 0; }
+.br-int-row .champ-tag { font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; }
+.br-int-row .tpl, .br-int-row .crest { flex: none; }

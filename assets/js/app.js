@@ -578,7 +578,7 @@ function runMany() {
 /* ---------- Competições ---------- */
 const tplOf = c => TEMPLATES.find(t => t.id === c.template);
 function compFormatLine(c) {
-  if (c.reg) { const t = tplOf(c); return t ? t.short : 'Regulamento oficial'; }
+  if (c.reg) { if (c.short) return c.short; const t = tplOf(c); return t ? t.short : 'Regulamento oficial'; }
   const f = FORMATS[c.format].name;
   const n = c.teams.length;
   if (c.format === 'league') return `${f} · ${n} clubes · ${c.cfg.legs === 2 ? 'turno e returno' : 'turno único'}`;
@@ -612,7 +612,7 @@ function tplIcon(t) {
   return `<span class="ic-stack">${top.map(tm => `<span>${crest(tm, 26)}</span>`).join('')}</span>`;
 }
 Pages.competicoes = () => {
-  const comps = Store.d.comps.filter(c => !c.cycle).reverse();
+  const comps = Store.d.comps.filter(c => !c.cycle && !c.brs).reverse();
   const abc = t => t.name.replace(/^Campeonato\s+/, '');
   const groups = TEMPLATE_GROUPS.map(g => [g, TEMPLATES.filter(t => (t.group || 'Outras ligas') === g)]).filter(([, l]) => l.length)
     .map(([g, l]) => [g, g === 'Estaduais' ? [...l].sort((a, b) => abc(a).localeCompare(abc(b), 'pt', { sensitivity: 'base' })) : l]);
@@ -622,6 +622,7 @@ Pages.competicoes = () => {
     ${comps.length ? `<div class="section-head"><h2 style="font-size:22px">Salvas</h2><span class="aside">${comps.length} competiç${comps.length === 1 ? 'ão' : 'ões'}</span></div>
       <div class="comp-list" style="margin-bottom:44px">${comps.map(compCard).join('')}</div>` : ''}
     ${wcPromoHTML()}
+    ${brPromoHTML()}
     ${groups.map(([g, list], gi) => `
       <div class="section-head" style="margin-top:${gi ? 34 : 0}px"><h2 style="font-size:19px">${esc(g)}</h2></div>
       <div class="tpl-grid">
@@ -1053,6 +1054,7 @@ function phaseHTML(c, i, live = false) {
 }
 /* ---------- Fase que espera confirmação de clubes (ex.: 3ºs da Libertadores na Sul-Americana) ---------- */
 function confirmHTML(c, i) {
+  if (c.brs) return `<div class="panel empty"><h3>${esc(c.spec[i].name)}</h3><p>Esta fase começa sozinha quando ${esc(BR.waitingFor(Store.d, c) || 'a Libertadores chegar lá')}: os clubes que caem da Libertadores entram automaticamente.</p></div>`;
   const spec = c.spec[i], cf = spec.confirm, ids = c.entries[cf.role] || [];
   const ready = Reg.awaiting(c) === i;
   const nl = cf.kind === 'nl';
@@ -1302,7 +1304,9 @@ Pages.comp = id => {
   const c = Store.d.comps.find(x => x.id === id);
   if (!c) return `<section class="page"><div class="wrap"><div class="panel empty"><h3>Competição não encontrada</h3><p>Ela pode ter sido excluída.</p><p style="margin-top:14px"><a class="btn btn-dark" href="#/competicoes">Ver competições</a></p></div></div></section>`;
   if (c.cycle) WC.prepare(Store.d, c);
-  if (!UI.comp[id]) UI.comp[id] = { tab: c.reg && Reg.awaiting(c) >= 0 ? 'p' + Reg.awaiting(c) : defaultTab(c), date: null };
+  const brs = c.brs && BR.season(Store.d, c.brs);
+  if (brs) { BR.prepare(Store.d, c); if (c.part === 'A') c.spec[0].zones = BR.zonesA(Store.d, brs); }
+  if (!UI.comp[id]) UI.comp[id] = { tab: c.reg && !c.brs && Reg.awaiting(c) >= 0 ? 'p' + Reg.awaiting(c) : defaultTab(c), date: null };
   const S = UI.comp[id];
   const locked = lockedComp(c), cyc = c.cycle && Store.d.cycles.find(x => x.id === c.cycle);
   const p = Engine.progress(c);
@@ -1325,6 +1329,7 @@ Pages.comp = id => {
 
   return `<section class="page"><div class="wrap">
     ${cyc ? `<a class="back-link" href="#/copa/${cyc.id}">${I.left} ${esc(cyc.name)} · painel do ciclo</a>` : ''}
+    ${brs ? brTabsHTML(brs, c.part.startsWith('EST:') ? 'est' : c.part) : ''}
     <div class="comp-hero">
       <div class="badge ${compCrest(c) ? '' : 'plain'}">${compCrest(c) ? `<img src="${esc(compCrest(c))}" alt="">` : FORMAT_ICON[c.format] || I.trophy}</div>
       <div>
@@ -1339,7 +1344,7 @@ Pages.comp = id => {
           <button class="btn btn-ghost btn-sm" data-act="compUndo" ${undoStack(c).length ? `title="Desfazer: ${esc(undoStack(c)[undoStack(c).length - 1].label)} (Ctrl+Z)"` : 'disabled title="Nada para desfazer"'}>${I.undo} Desfazer${undoStack(c).length ? `<span class="undo-n">${undoStack(c).length}</span>` : ''}</button>
           ${locked ? '' : `<button class="btn btn-ghost btn-sm" data-act="compClear" title="Apaga os resultados e mantém o sorteio">Limpar resultados</button>`}
           ${locked || (cyc && c.part !== 'UEFA' && c.part !== 'CAF' && c.part !== 'AFC' && c.part !== 'CONCACAF' && c.part !== 'OFC') ? '' : `<button class="btn btn-ghost btn-sm" data-act="compRedraw" title="Faz um novo sorteio de tabela/grupos/chave">Novo sorteio</button>`}
-          ${cyc ? '' : `<button class="btn btn-ghost btn-sm btn-danger" data-act="compDelete">Excluir</button>`}
+          ${cyc || brs ? '' : `<button class="btn btn-ghost btn-sm btn-danger" data-act="compDelete">Excluir</button>`}
         </div>
       </div>
     </div>
@@ -1348,7 +1353,8 @@ Pages.comp = id => {
     ${c.reg ? outcomesHTML(c) : ''}
     ${c.reg && (tplOf(c) || {}).nextSeason && Reg.finished(c) ? `<div class="callout next-season"><div><b>Temporada encerrada</b><span>${c.nextSeasonId && Store.d.comps.some(x => x.id === c.nextSeasonId) ? 'A próxima edição já foi criada com os acessos e descensos.' : 'Crie a próxima edição: as ligas já saem montadas com quem subiu e quem caiu, e esta temporada continua salva.'}</span></div>
       ${c.nextSeasonId && Store.d.comps.some(x => x.id === c.nextSeasonId) ? `<a class="btn btn-dark btn-sm" href="#/c/${c.nextSeasonId}">Abrir próxima temporada</a>` : `<button class="btn btn-lime btn-sm" data-act="nextSeason">Criar próxima temporada</button>`}</div>` : ''}
-    ${c.reg && Reg.awaiting(c) >= 0 ? `<div class="callout"><div><b>${esc(c.spec[Reg.awaiting(c)].name)}: falta confirmar.</b> Confirme ${c.spec[Reg.awaiting(c)].confirm.kind ? 'as' : 'os'} ${c.spec[Reg.awaiting(c)].confirm.count} ${c.spec[Reg.awaiting(c)].confirm.kind ? 'seleções' : 'clubes'} que entram nesta fase (${esc(c.spec[Reg.awaiting(c)].confirm.label)}).</div><button class="btn btn-dark btn-sm" data-act="compTab" data-v="p${Reg.awaiting(c)}">Revisar e confirmar</button></div>` : ''}
+    ${brs && BR.waitingFor(Store.d, c) ? `<div class="callout"><div><b>${esc(c.spec[Reg.awaiting(c)].name)}: esperando a Libertadores.</b> Os clubes entram sozinhos quando ${BR.waitingFor(Store.d, c)}.</div><a class="btn btn-dark btn-sm" href="#/c/${BR.part(Store.d, brs, 'LIB').id}">Abrir a Libertadores</a></div>` : ''}
+    ${!brs && c.reg && Reg.awaiting(c) >= 0 ? `<div class="callout"><div><b>${esc(c.spec[Reg.awaiting(c)].name)}: falta confirmar.</b> Confirme ${c.spec[Reg.awaiting(c)].confirm.kind ? 'as' : 'os'} ${c.spec[Reg.awaiting(c)].confirm.count} ${c.spec[Reg.awaiting(c)].confirm.kind ? 'seleções' : 'clubes'} que entram nesta fase (${esc(c.spec[Reg.awaiting(c)].confirm.label)}).</div><button class="btn btn-dark btn-sm" data-act="compTab" data-v="p${Reg.awaiting(c)}">Revisar e confirmar</button></div>` : ''}
     <div class="tabs" role="tablist">${compTabs(c).map(([k, l]) => `<button role="tab" class="${S.tab === k ? 'on' : ''}" data-act="compTab" data-v="${k}">${l}</button>`).join('')}</div>
     ${body}
   </div></section>`;
@@ -1916,15 +1922,18 @@ function render() {
   // modo Copa: a força das seleções acompanha o ranking do ciclo (só dentro do ciclo)
   const cyId = page === 'c' ? (Store.d.comps.find(x => x.id === parts[1]) || {}).cycle : page === 'copa' ? parts[1] : null;
   const cyB = cyId && (Store.d.cycles || []).find(x => x.id === cyId);
-  try { Engine.setBoost(cyB ? WC.boost(Store.d, cyB) : null); } catch (e) { Engine.setBoost(null); }
+  const brId = page === 'c' ? (Store.d.comps.find(x => x.id === parts[1]) || {}).brs : page === 'brasil' ? parts[1] : null;
+  const brB = brId && BR.season(Store.d, brId);
+  try { Engine.setBoost(cyB ? WC.boost(Store.d, cyB) : brB ? brB.boost || null : null); } catch (e) { Engine.setBoost(null); }
   if (page === '') app.innerHTML = Pages.home();
   else if (page === 'partida') app.innerHTML = Pages.partida();
   else if (page === 'competicoes') app.innerHTML = Pages.competicoes();
   else if (page === 'c') app.innerHTML = Pages.comp(parts[1]);
   else if (page === 'copa') app.innerHTML = Pages.copa(parts[1]);
+  else if (page === 'brasil') app.innerHTML = Pages.brasil(parts[1], parts[2]);
   else if (page === 'clubes') app.innerHTML = Pages.clubes();
   else app.innerHTML = Pages.home();
-  document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? (((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : 'competicoes') : page)));
+  document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? (((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).brs) ? 'brasil' : 'competicoes') : page)));
   if (page === '') heroDemo();
   // gráfico de evolução: em telas estreitas, rola até a rodada atual
   const ew = document.querySelector('.evo-wrap');
@@ -1935,6 +1944,7 @@ window.addEventListener('hashchange', () => { Modal.close(); render(); window.sc
 window.addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', window.scrollY > 8), { passive: true });
 
 wcInit();
+brInit();
 (async () => {
   await Store.load();
   Teams.refresh();

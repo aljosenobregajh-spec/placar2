@@ -498,7 +498,7 @@ const Reg = (() => {
 
   // ---- mata-mata ----
   function roundCfg(spec, roundIdx, isFinal) {
-    const base = { legs: spec.legs ?? 2, et: spec.et ?? true, pens: spec.pens ?? true, better: !!spec.better, neutral: !!spec.neutral, bo3: false };
+    const base = { legs: spec.legs ?? 2, et: spec.et ?? true, pens: spec.pens ?? true, better: !!spec.better, neutral: !!spec.neutral, bo3: false, hostWorse: !!spec.hostWorse };
     const per = spec.roundsCfg && spec.roundsCfg[roundIdx];
     const fin = isFinal && spec.final;
     return { ...base, ...(per || {}), ...(fin || {}) };
@@ -514,6 +514,8 @@ const Reg = (() => {
     const rule = { et: cfg.et, pens: cfg.pens, better: cfg.better ? better : null, bo3: cfg.bo3 };
     if (cfg.bo3) return E.newTie(better, worse, 3, false, rule);
     if (cfg.legs === 2) return E.newTie(worse, better, 2, false, rule);
+    // jogo único na casa do clube de pior campanha/ranking (ex.: fases iniciais da Copa do Brasil)
+    if (cfg.hostWorse && !cfg.neutral) return E.newTie(worse, better, 1, false, rule);
     return E.newTie(better, worse, 1, cfg.neutral, rule);
   }
   function seedFn(comp, spec, entrants) {
