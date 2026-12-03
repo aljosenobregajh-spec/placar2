@@ -902,3 +902,4 @@ button.chip { cursor: pointer; font-family: inherit; }
 .br-int-row .nm { flex: 1; min-width: 0; }
 .br-int-row .champ-tag { font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; }
 .br-int-row .tpl, .br-int-row .crest { flex: none; }
+.br-list li.br-pend { color: var(--ink-2); font-style: italic; padding-left: 28px; }

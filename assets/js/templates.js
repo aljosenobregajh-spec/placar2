@@ -190,12 +190,12 @@ const BRB = {
       { type: 'ko', name: '1ª fase', teams: { entry: 'f1', sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['1ª fase'] },
       { type: 'ko', name: '2ª fase', after: [0], teams: { list: [{ entry: 'f2' }, { phase: 0, winners: true }], sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['2ª fase'] },
       { type: 'ko', name: '3ª fase', after: [1], teams: { phase: 1, winners: true, sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['3ª fase'] },
-      { type: 'rr', name: 'Fase de grupos', after: [2], teams: { list: [{ entry: 'g' }, { phase: 2, winners: true }] }, groups: { count: 8, byRating: true }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 2, Z.lib, 'Oitavas de final'), zone(3, 3, Z.sula, 'Playoffs da Sul-Americana')] },
+      { type: 'rr', name: 'Fase de grupos', after: [2], teams: { list: [{ entry: 'g' }, { phase: 2, winners: true }] }, groups: { count: 8, byRating: true, lastPot: { phase: 2, winners: true }, sepCountry: true, sepExempt: { phase: 2, winners: true } }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 2, Z.lib, 'Oitavas de final'), zone(3, 3, Z.sula, 'Playoffs da Sul-Americana')] },
       { type: 'ko', name: 'Mata-mata', after: [3], teams: { phase: 3, perGroup: [1, 2] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
     ],
     outcomes: [{ label: 'Eliminados na 3ª fase (vão à Sul-Americana)', src: { phase: 2, roundLosers: 0 }, color: Z.sula }, { label: '3ºs colocados (vão à Sul-Americana)', src: { phase: 3, perGroup: [3, 3] }, color: Z.sula }],
     rules: ['47 clubes. 1ª fase (6 clubes), 2ª fase (16) e 3ª fase (8), em ida e volta; os 4 vencedores da 3ª fase completam os 32 da fase de grupos e os 4 eliminados vão à Sul-Americana.',
-      'Fase de grupos: 8 grupos de 4, ida e volta. Os 2 primeiros avançam; o 3º vai aos playoffs da Sul-Americana.',
+      'Fase de grupos: 8 grupos de 4, ida e volta, sorteados em 4 potes (os vindos da 3ª fase no último). Clubes do mesmo país não ficam no mesmo grupo, exceto os vindos da 3ª fase. Os 2 primeiros avançam; o 3º vai aos playoffs da Sul-Americana.',
       'Mata-mata em ida e volta, sem gol fora (pênaltis no empate). Final em jogo único em campo neutro, com prorrogação e pênaltis.']
   }),
   // Sul-Americana: 1ª fase entre clubes do mesmo país + grupos + playoffs + mata-mata
@@ -203,7 +203,7 @@ const BRB = {
     champion: { phase: 3 },
     phases: [
       { type: 'ko', name: '1ª fase', teams: { entry: 'f1' }, pairing: 'pairs', pairs: Array.from({ length: 8 }, (_, k) => [[4 * k, 4 * k + 3], [4 * k + 1, 4 * k + 2]]).flat(), legs: 1, et: false, pens: true, maxRounds: 1, roundNames: ['1ª fase'] },
-      { type: 'rr', name: 'Fase de grupos', after: [0], confirm: { role: 'libF3', label: 'eliminados na 3ª fase da Libertadores', count: 4 }, teams: { list: [{ entry: 'direct' }, { phase: 0, winners: true }, { entry: 'libF3' }] }, groups: { count: 8, byRating: true }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 1, Z.lib, 'Oitavas de final'), zone(2, 2, Z.prelib, 'Playoffs')] },
+      { type: 'rr', name: 'Fase de grupos', after: [0], confirm: { role: 'libF3', label: 'eliminados na 3ª fase da Libertadores', count: 4 }, teams: { list: [{ entry: 'direct' }, { phase: 0, winners: true }, { entry: 'libF3' }] }, groups: { count: 8, byRating: true, lastPot: { entry: 'libF3' }, sepCountry: true, sepExempt: { entry: 'libF3' } }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 1, Z.lib, 'Oitavas de final'), zone(2, 2, Z.prelib, 'Playoffs')] },
       { type: 'ko', name: 'Playoffs', after: [1], confirm: { role: 'lib3', label: '3ºs colocados da Libertadores', count: 8 }, teams: { list: [{ phase: 1, perGroup: [2, 2] }, { entry: 'lib3' }] }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['Playoffs'] },
       { type: 'ko', name: 'Mata-mata', after: [2], teams: { list: [{ phase: 1, perGroup: [1, 1] }, { phase: 2, winners: true }] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
     ],

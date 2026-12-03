@@ -159,18 +159,21 @@ const BR = (() => {
     const taken = new Set(holders), group = [], f2 = [], sula = [];
     const next = () => order.find(id => !taken.has(id));
     for (let k = 0; k < 4; k++) { const id = next(); if (id) { group.push(id); taken.add(id); } }
-    if (cdb && !taken.has(cdb)) { group.push(cdb); taken.add(cdb); } else { const id = next(); if (id) { group.push(id); taken.add(id); } }
+    // vaga do campeão da Copa do Brasil: só entra quando a copa acabar; se ele já tiver vaga, passa ao próximo da tabela
+    if (cdb && !taken.has(cdb)) { group.push(cdb); taken.add(cdb); } else if (cdb) { const id = next(); if (id) { group.push(id); taken.add(id); } }
     for (let k = 0; k < 2; k++) { const id = next(); if (id) { f2.push(id); taken.add(id); } }
     const rel = new Set(order.slice(16));
     for (const id of order) { if (sula.length >= 6) break; if (!taken.has(id) && !rel.has(id)) { sula.push(id); taken.add(id); } }
-    return { holders, cdb, group, f2, sula, order };
+    return { holders, lib: L && L.champion, sul: SU && SU.champion, cdb, group, f2, sula, order };
   }
   // faixas coloridas da Série A, ajustadas aos campeões já conhecidos
+  const HOLDER = '#1F5F17', CDBC = '#2F8F6A';
   function zonesA(d, s) {
     const b = berths(d, s), Z = ZONE_COLORS, lab = {};
     const put = (id, color, label) => { const p = b.order.indexOf(id); if (p >= 0 && !lab[p]) lab[p] = { color, label }; };
-    b.holders.forEach(id => put(id, Z.lib, 'Libertadores (campeão continental)'));
-    b.group.forEach(id => put(id, Z.lib, id === b.cdb ? 'Libertadores (campeão da Copa do Brasil)' : 'Libertadores (fase de grupos)'));
+    if (b.lib) put(b.lib, HOLDER, 'Libertadores (atual campeão da Libertadores)');
+    if (b.sul) put(b.sul, HOLDER, 'Libertadores (atual campeão da Sul-Americana)');
+    b.group.forEach(id => put(id, id === b.cdb ? CDBC : Z.lib, id === b.cdb ? 'Libertadores (campeão da Copa do Brasil)' : 'Libertadores (fase de grupos)'));
     b.f2.forEach(id => put(id, Z.prelib, 'Libertadores (2ª fase)'));
     b.sula.forEach(id => put(id, Z.sula, 'Sul-Americana'));
     for (let p = 16; p < 20; p++) lab[p] = { color: Z.rel, label: 'Rebaixamento' };

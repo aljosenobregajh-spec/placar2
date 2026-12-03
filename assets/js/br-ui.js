@@ -59,6 +59,7 @@ function brBerthsHTML(s) {
   return `<div class="br-berths">
     <div class="wc-block"><div class="wc-block-h"><img src="assets/logos/copa-libertadores.png" alt=""><div><h4>Libertadores ${y}</h4><small class="muted">Vagas do Brasil${prov ? ' · parcial, muda até o fim das competições' : ''}</small></div></div>
       <ul class="br-list">${b.holders.map(id => li(id, `campeão ${L && L.champion === id ? 'da Libertadores' : 'da Sul-Americana'}`)).join('')}
+        ${b.cdb ? '' : `<li class="br-pend"><span class="nm">Campeão da Copa do Brasil</span><small>grupos · a definir</small></li>`}
         ${b.group.map(id => li(id, id === b.cdb ? 'campeão da Copa do Brasil · grupos' : `${pos(id)} na Série A · grupos`)).join('')}
         ${b.f2.map(id => li(id, `${pos(id)} na Série A · 2ª fase`)).join('')}</ul></div>
     <div class="wc-block"><div class="wc-block-h"><img src="assets/logos/copa-sudamericana.png" alt=""><div><h4>Sul-Americana ${y}</h4><small class="muted">Os 6 seguintes da Série A</small></div></div>

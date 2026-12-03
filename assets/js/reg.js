@@ -257,6 +257,12 @@ const Reg = (() => {
       // potes pela ordem de entrada (ranking/colocação); cada grupo recebe um clube de cada pote
       const n = G.count;
       if (G.byRating) entr = entr.slice().sort((x, y) => E.ovr(T(y)) - E.ovr(T(x)));
+      // quem vem das fases prévias fica no último pote (ex.: vencedores da 3ª fase da Libertadores)
+      if (G.lastPot) { const lp = new Set(resolve(comp, G.lastPot)); entr = [...entr.filter(id => !lp.has(id)), ...entr.filter(id => lp.has(id))]; }
+      // clubes do mesmo país não caem no mesmo grupo (exceto os isentos, como os vindos das fases prévias)
+      const ctry = id => (T(id).league || '').split('-')[0];
+      const exempt = G.sepCountry ? new Set(G.sepExempt ? resolve(comp, G.sepExempt) : []) : null;
+      const clash = (g, id) => !exempt.has(id) && g.teams.some(x => !exempt.has(x) && ctry(x) && ctry(x) === ctry(id));
       let fixedCount = G.fixedCount || 0;
       if (G.hostsFirst) { const hs = entr.filter(id => HOSTS.has(id)); entr = [...hs, ...entr.filter(id => !HOSTS.has(id))]; fixedCount = Math.min(hs.length, n); }
       const separate = G.separate && HOSTS.size > 1;
@@ -274,8 +280,22 @@ const Reg = (() => {
           continue;
         }
         if (!((p === 0 && G.fixedFirst) || p < (G.fixedPots || 0))) pot = shuffle(pot);
+        if (exempt) {
+          // cada clube vai para um grupo livre que ainda não tenha clube do mesmo país
+          const free = groups.map((g, k) => k).filter(k => groups[k].teams.length === p);
+          const order = pot.slice().sort((x, y) => free.filter(k => clash(groups[k], x)).length > free.filter(k => clash(groups[k], y)).length ? -1 : 1);
+          let ok = true;
+          for (const id of order) {
+            const allowed = free.filter(k => !clash(groups[k], id));
+            const pick = allowed.length ? allowed[Math.floor(Math.random() * allowed.length)] : (ok = false, free[0]);
+            groups[pick].teams.push(id); free.splice(free.indexOf(pick), 1);
+          }
+          if (!ok && tries < 299) { groups.forEach(g => { g.bad = true; }); break; }
+          continue;
+        }
         pot.forEach((id, k) => groups[k].teams.push(id));
       }
+      if (groups.some(g => g.bad)) { groups.forEach(g => { delete g.bad; }); continue; }
       // sedes em grupos diferentes (sorteio refeito se preciso)
       if (!separate || groups.every(g => g.teams.filter(id => HOSTS.has(id)).length <= 1)) break;
       }
