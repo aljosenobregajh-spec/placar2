@@ -30,7 +30,7 @@ const BR = (() => {
   const QD = quota(B27.Dstate, REL_C26), QCDB = quota(B27.CDBstate, [...B27.CDB.a, ...B27.CDB.f3]);
 
   /* ---------- ligas estrangeiras (simuladas em segundo plano) ---------- */
-  const INT = [['ARG', 'Argentina', null], ['URU', 'Uruguai', null], ['PAR', 'Paraguai', 'copa-de-primera-paraguai'], ['CHI', 'Chile', 'liga-de-primera-chile'],
+  const INT = [['ARG', 'Argentina', 'liga-profesional-argentina'], ['URU', 'Uruguai', 'liga-auf-uruguaya'], ['PAR', 'Paraguai', 'copa-de-primera-paraguai'], ['CHI', 'Chile', 'liga-de-primera-chile'],
     ['BOL', 'Bolívia', 'liga-bolivia'], ['PER', 'Peru', 'liga-1-peru'], ['ECU', 'Equador', 'ligapro-equador'], ['COL', 'Colômbia', 'liga-betplay'], ['VEN', 'Venezuela', 'liga-futve']];
   const lgOf = id => Engine.T(id).league;
   // vagas de cada país (estrutura de 2027): grupos, 2ª fase, 1ª fase e Sul-Americana
@@ -107,6 +107,7 @@ const BR = (() => {
 
   // a Sul-Americana recebe automaticamente os clubes que caem da Libertadores
   function prepare(d, comp) {
+    if (comp && comp.brs && comp.part.startsWith('INT:') && !comp.crest) comp.crest = intTpl(comp.part.slice(4)).crest;
     if (!comp || !comp.brs || comp.part !== 'SULA') return;
     const s = season(d, comp.brs), L = s && part(d, s, 'LIB');
     if (!L) return;

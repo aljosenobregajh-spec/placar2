@@ -735,7 +735,7 @@ add({
   sources: [{ t: 'Wikipedia — 2026 Copa Sudamericana', u: 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana' }]
 });
 add({
-  id: 'argentina-clausura-2026', name: 'Torneo Clausura 2026 (Argentina)', group: 'América do Sul', icon: 'groups', short: '30 clubes · 2 zonas + interzonais + mata-mata',
+  id: 'argentina-clausura-2026', crest: 'assets/logos/liga-profesional-argentina.png', name: 'Torneo Clausura 2026 (Argentina)', group: 'América do Sul', icon: 'groups', short: '30 clubes · 2 zonas + interzonais + mata-mata',
   entries: {
     zoneA: I('boca-juniors', 'independiente', 'san-lorenzo', 'deportivo-riestra', 'talleres', 'instituto-cordoba', 'atletico-platense', 'velez-sarsfield', 'estudiantes-de-la-plata', 'gimnasia-y-esgrima', 'lanus', 'newells-old-boys', 'defensa-y-justicia', 'central-cordoba-se', 'union'),
     zoneB: I('river-plate', 'racing-club', 'huracan', 'barracas-central', 'belgrano', 'estudiantes-de-rio-cuarto', 'argentinos-juniors', 'tigre', 'gimnasia-y-esgrima-lp', 'independiente-rivadavia', 'banfield', 'rosario-central', 'aldosivi', 'atletico-tucuman', 'sarmiento')
@@ -817,7 +817,7 @@ add({
   sources: [{ t: 'Wikipedia — 2026 LigaPro Serie A', u: 'https://en.wikipedia.org/wiki/2026_LigaPro_Serie_A' }]
 });
 add({
-  id: 'uruguay-2026', name: 'Campeonato Uruguaio 2026', group: 'América do Sul', icon: 'groups', short: 'Apertura + Intermedio + Clausura + playoff · 16 clubes',
+  id: 'uruguay-2026', crest: 'assets/logos/liga-auf-uruguaya.png', name: 'Campeonato Uruguaio 2026', group: 'América do Sul', icon: 'groups', short: 'Apertura + Intermedio + Clausura + playoff · 16 clubes',
   entries: { main: LG('URU') }, champion: { phase: 6 },
   phases: [
     league({ name: 'Apertura', legs: 1, tiebreak: TB.GD, zones: [zone(1, 1, Z.lib, 'Campeão do Apertura')] }),
