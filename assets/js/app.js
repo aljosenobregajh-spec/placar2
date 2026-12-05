@@ -1305,7 +1305,7 @@ Pages.comp = id => {
   if (!c) return `<section class="page"><div class="wrap"><div class="panel empty"><h3>Competição não encontrada</h3><p>Ela pode ter sido excluída.</p><p style="margin-top:14px"><a class="btn btn-dark" href="#/competicoes">Ver competições</a></p></div></div></section>`;
   if (c.cycle) WC.prepare(Store.d, c);
   const brs = c.brs && BR.season(Store.d, c.brs);
-  if (brs) { BR.prepare(Store.d, c); if (c.part === 'A') c.spec[0].zones = BR.zonesA(Store.d, brs); }
+  if (brs) { BR.ensure(Store.d, brs); BR.prepare(Store.d, c); if (c.part === 'A') c.spec[0].zones = BR.zonesA(Store.d, brs); }
   if (!UI.comp[id]) UI.comp[id] = { tab: c.reg && !c.brs && Reg.awaiting(c) >= 0 ? 'p' + Reg.awaiting(c) : defaultTab(c), date: null };
   const S = UI.comp[id];
   const locked = lockedComp(c), cyc = c.cycle && Store.d.cycles.find(x => x.id === c.cycle);

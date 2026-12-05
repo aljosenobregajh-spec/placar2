@@ -89,6 +89,7 @@ function brBoostHTML(s) {
 function brSeasonPage(id, sub) {
   const s = brSeason(id);
   if (!s) return `<section class="page"><div class="wrap"><div class="panel empty"><h3>Temporada não encontrada</h3><p>Ela pode ter sido excluída.</p><p style="margin-top:14px"><a class="btn btn-dark" href="#/brasil">Ver temporadas</a></p></div></div></section>`;
+  { const n = Store.d.comps.length; BR.ensure(Store.d, s); if (Store.d.comps.length !== n) Store.save(); }
   BR.compsOf(Store.d, s).forEach(c => BR.prepare(Store.d, c));
   const next = s.next && brSeason(s.next);
   const pend = BR.unfinished(Store.d, s);

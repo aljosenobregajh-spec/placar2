@@ -212,6 +212,46 @@ const BRB = {
       'Playoffs: 2ºs colocados × 3ºs da Libertadores, ida e volta. Oitavas: líderes × vencedores dos playoffs.', 'Mata-mata em ida e volta (pênaltis no empate); final única em campo neutro.']
   })
 };
+// regionais de 2027 (Copa Sul-Sudeste suspensa pela CBF em 2027)
+BR27.NE = ['crb', 'asa-al', 'vitoria', 'jacuipense', 'juazeirense', 'fortaleza', 'ceara', 'floresta', 'sport', 'nautico', 'sergipe', 'confianca', 'botafogo-pb', 'sousa', 'iape', 'maranhao', 'america-rn', 'abc-fc', 'piaui', 'atletico-piauiense'];
+// Copa Verde: 12 da Copa Norte e 12 da Copa Centro-Oeste, pelos estaduais de 2026 (2 grupos de 6 em cada)
+BR27.QNE = { AL: 2, BA: 3, CE: 3, MA: 2, PB: 2, PE: 2, PI: 2, RN: 2, SE: 2 };
+BR27.QN = { AC: 2, AP: 1, AM: 2, PA: 3, RO: 2, RR: 2 };
+BR27.QCO = { DF: 2, ES: 2, GO: 3, MT: 2, MS: 1, TO: 2 };
+const fromStates = (q, skip) => Object.entries(q).flatMap(([uf, n]) => (BR27.CDBstate[uf] || []).filter(id => !skip.includes(id)).slice(0, n));
+const CONMEBOL27 = [...BR27.LIB.g, ...BR27.LIB.f2, ...BR27.LIB.f1, ...BR27.SULA.direct];
+// divide uma lista em 2 grupos por potes de força (snake)
+BRB.split2 = ids => { const o = ids.slice().sort((a, b) => { const x = BASE_TEAMS.find(t => t.id === a) || {}, y = BASE_TEAMS.find(t => t.id === b) || {}; return ((y.atk || 0) + (y.def || 0)) - ((x.atk || 0) + (x.def || 0)); }); const g = [[], []]; o.forEach((id, k) => g[[0, 1, 1, 0][k % 4]].push(id)); return g; };
+{ const N = BRB.split2(fromStates(BR27.QN, CONMEBOL27)), C = BRB.split2(fromStates(BR27.QCO, CONMEBOL27)); BR27.VERDE = { n1: N[0], n2: N[1], c1: C[0], c2: C[1] }; }
+BRB.nordeste = () => ({
+  champion: { phase: 1 },
+  phases: [
+    { type: 'rr', name: 'Fase de grupos', teams: { entry: 'teams' }, groups: { count: 4, byRating: true }, cross: true, tiebreak: ['pts', 'w', 'gd', 'gf'], zonesEach: [zone(1, 2, Z.lib, 'Quartas de final')] },
+    { type: 'ko', name: 'Mata-mata', after: [0], teams: { list: [0, 1, 2, 3].map(g => ({ phase: 0, group: g, pos: [1, 2] })) }, pairing: 'pairs', pairs: [[0, 5], [6, 3], [2, 7], [4, 1]],
+      seedBy: { campaign: [0, 1] }, legs: 2, et: false, pens: true, roundsCfg: [{ legs: 1 }], roundNames: ['Quartas de final', 'Semifinal', 'Final'] }
+  ],
+  outcomes: [{ label: 'Campeão (3ª fase da Copa do Brasil)', src: { phase: 1, winners: true } }],
+  rules: ['20 clubes: campeão e vice de cada estado do Nordeste, mais um 3º da Bahia e do Ceará (pelo ranking da CBF). Clubes em Libertadores ou Sul-Americana não jogam.',
+    '4 grupos de 5; o A enfrenta o B e o C enfrenta o D, em turno único. Os 2 primeiros de cada grupo avançam.',
+    'Quartas em jogo único na casa do melhor colocado; semifinais e final em ida e volta (pênaltis no empate).', 'O campeão vai à 3ª fase da Copa do Brasil do ano seguinte; se já estiver na Série A, a vaga passa ao vice.']
+});
+BRB.verde = () => {
+  const cup = (name, g0, g1) => ({ type: 'ko', name, after: [0], teams: { list: [{ phase: 0, group: g0, pos: [1, 2] }, { phase: 0, group: g1, pos: [1, 2] }] }, pairing: 'pairs', pairs: [[0, 3], [2, 1]],
+    seedBy: { campaign: [0] }, legs: 2, et: false, pens: true, roundsCfg: [{ legs: 1 }], roundNames: ['Semifinal', 'Final'] });
+  return {
+    champion: { phase: 3 },
+    phases: [
+      { type: 'rr', name: 'Fase de grupos', teams: { list: [{ entry: 'n1' }, { entry: 'n2' }, { entry: 'c1' }, { entry: 'c2' }] }, groups: { method: 'roles', roles: ['n1', 'n2', 'c1', 'c2'], names: ['Grupo A · Norte', 'Grupo B · Norte', 'Grupo C · Centro-Oeste', 'Grupo D · Centro-Oeste'] },
+        legs: 1, tiebreak: ['pts', 'w', 'gd', 'gf'], zonesEach: [zone(1, 2, Z.lib, 'Semifinal')] },
+      cup('Copa Norte', 0, 1), cup('Copa Centro-Oeste', 2, 3),
+      { type: 'ko', name: 'Final da Copa Verde', after: [1, 2], teams: { list: [{ phase: 1, winners: true }, { phase: 2, winners: true }] }, seedBy: { campaign: [0] }, legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['Final'] }
+    ],
+    outcomes: [{ label: 'Campeão da Copa Norte (3ª fase da Copa do Brasil)', src: { phase: 1, winners: true } }, { label: 'Campeão da Copa Centro-Oeste (3ª fase da Copa do Brasil)', src: { phase: 2, winners: true } }],
+    rules: ['24 clubes: 12 na Copa Norte (AC, AP, AM, PA, RO e RR) e 12 na Copa Centro-Oeste (DF, GO, MT, MS, mais Tocantins e Espírito Santo). Clubes em Libertadores ou Sul-Americana não jogam.',
+      'Cada copa tem 2 grupos de 6, em turno único dentro do grupo; os 2 primeiros avançam.', 'Semifinais em jogo único (1º de um grupo × 2º do outro, na casa do melhor) e final em ida e volta.',
+      'Os campeões da Copa Norte e da Copa Centro-Oeste vão à 3ª fase da Copa do Brasil do ano seguinte e decidem a Copa Verde em ida e volta.']
+  };
+};
 globalThis.BR27 = BR27; globalThis.BRB = BRB;
 const SRC27 = {
   a: { t: 'O Tempo — rebaixados e classificados do Brasileirão 2026', u: 'https://www.otempo.com.br/sports/futebol-nacional/2026/12/2/com-botafogo-e-inter-rebaixados-veja-quem-se-classificou-para-libertadores-e-a-sul-americana' },
@@ -229,6 +269,13 @@ B27('seried-2027', 'Brasileirão Série D 2027', 'assets/logos/brasileirao-serie
 B27('copa-do-brasil-2027', 'Copa do Brasil 2027', 'assets/logos/copa-do-brasil.png', '127 clubes · 9 fases · final única', { a: BR27.CDB.a, f3: BR27.CDB.f3, base: BR27.CDB.base }, BRB.copa(BR27.CDB),
   { icon: 'knockout', roles: { a: 'Série A (entram na 5ª fase)', f3: 'Entram na 3ª fase', base: 'Estaduais e seletivas (1ª e 2ª fases)' }, sources: [SRC27.cdb],
     notes: ['A CBF fala em 128 clubes, mas um classificado ainda não foi divulgado. As vagas das copas Fares Lopes (CE), Paraíba e MS ainda estão em disputa: usei Maracanã, Treze e Naviraiense.'] });
+B27('nordeste-2027', 'Copa do Nordeste 2027', 'assets/logos/lg-copa-do-nordeste.png', '20 clubes · 4 grupos (A×B, C×D) + mata-mata', { teams: BR27.NE }, BRB.nordeste(),
+  { icon: 'groups', roles: { teams: 'Participantes (os grupos são sorteados ao criar)' },
+    sources: [{ t: 'Cassio Zirpoli — os 20 clubes da Copa do Nordeste 2027', u: 'https://cassiozirpoli.com.br/definidos-os-20-clubes-da-copa-do-nordeste-de-2027-bahia-ausente-novamente/' }, { t: 'CBF — novo calendário e formato das copas regionais', u: 'https://www.cbf.com.br/a-cbf/por-dentro-da-cbf/comissao-dopagem/substancias-de-abuso/cbf-anuncia-novo-calendario-do-futebol-profissional-masculino' }] });
+B27('copa-verde-2027', 'Copa Verde 2027', 'assets/logos/lg-copa-verde.png', '24 clubes · Copa Norte + Copa Centro-Oeste + final', BR27.VERDE, BRB.verde(),
+  { icon: 'groups', roles: { n1: 'Grupo A · Norte', n2: 'Grupo B · Norte', c1: 'Grupo C · Centro-Oeste', c2: 'Grupo D · Centro-Oeste' },
+    notes: ['A lista oficial de 2027 ainda não saiu: usei os mais bem colocados de cada estado nos estaduais de 2026 (as vagas por estado de 2026). Os grupos reais são sorteados; aqui são divididos por força.'],
+    sources: [{ t: 'CBF — Copa Verde com Copa Norte e Copa Centro-Oeste', u: 'https://www.cbf.com.br/futebol-brasileiro/noticias/copa-verde/a/cbf-sorteia-copa-verde-2026-com-novo-formato-e-mais-que-o-dobro-de-jogos' }, { t: 'Capital News — regionais mantidos em 2027', u: 'https://www.capitalnews.com.br/esporte/operario-ms-tem-copa-verde-garantida-apos-cbf-assegurar-continuidade-das-copas-regionais-em-2027/450421' }] });
 B27('libertadores-2027', 'Copa Libertadores 2027', 'assets/logos/copa-libertadores.png', '47 clubes · 3 fases prévias + grupos + mata-mata', BR27.LIB, BRB.lib(),
   { icon: 'groups', roles: { g: 'Fase de grupos', f2: '2ª fase', f1: '1ª fase' }, sources: [SRC27.lib],
     notes: ['Vagas ainda abertas em dez/2026 foram deduzidas pela situação atual de cada liga: River (Clausura argentino), Universidad Católica (playoff chileno), América de Cali e Santa Fe (Colômbia), Aucas (Equador), Nacional (Copa AUF), Liverpool (final uruguaia), The Strongest e Blooming (Bolívia). Palmeiras e Boca entram como campeões da Libertadores e da Sul-Americana 2026.'] });
@@ -255,25 +302,6 @@ add({
     'O campeão ganha vaga na 3ª fase da Copa do Brasil.'],
   notes: ['A lista vem com os 20 participantes de 2026; troque quem quiser. Os grupos são sorteados por potes de força ao criar (o sorteio real separa por federação, o que aqui não é considerado). Cartões não são simulados.'],
   sources: [{ t: 'Wikipedia — 2026 Copa do Nordeste', u: 'https://en.wikipedia.org/wiki/2026_Copa_do_Nordeste' }, { t: 'TNH1 — Copa do Nordeste 2026: grupos, formato e datas', u: 'https://www.tnh1.com.br/noticia/nid/copa-do-nordeste-2026-veja-os-grupos-o-formato-e-as-datas/' }]
-});
-add({
-  id: 'sulsudeste-2026', name: 'Copa Sul-Sudeste 2026', group: 'Brasil', crest: 'assets/logos/lg-copa-sul-sudeste.png', icon: 'groups', short: '12 clubes · 2 grupos (A×B) + semifinal e final',
-  entries: {
-    teams: I('caxias', 'chapecoense', 'cianorte', 'novorizontino', 'sampaio-correa-rj', 'tombense',
-      'america-mg', 'avai', 'juventude', 'operario', 'sao-bernardo', 'volta-redonda')
-  },
-  roles: { teams: 'Participantes (os grupos são sorteados ao criar)' }, champion: { phase: 1 },
-  phases: [
-    { type: 'rr', name: 'Fase de grupos', teams: { entry: 'teams' }, groups: { count: 2, byRating: true }, cross: true, tiebreak: ['pts', 'w', 'gd', 'gf'], zonesEach: [zone(1, 2, Z.lib, 'Semifinal')] },
-    { type: 'ko', name: 'Mata-mata', after: [0], teams: { list: [{ phase: 0, group: 0, pos: [1, 2] }, { phase: 0, group: 1, pos: [1, 2] }] }, pairing: 'pairs', pairs: [[0, 1], [2, 3]],
-      seedBy: { campaign: [0, 1] }, legs: 2, et: false, pens: true, roundNames: ['Semifinal', 'Final'] }
-  ],
-  rules: ['Você escolhe os 12 clubes; o site sorteia os dois grupos de seis por potes de força. No formato real são dois clubes por estado (SP, RJ, MG, PR, SC e RS). Cada clube enfrenta os seis do outro grupo em turno único (3 jogos em casa e 3 fora); não há jogos dentro do grupo.',
-    'A classificação é por grupo; os dois primeiros avançam.', 'Desempate: vitórias, saldo de gols, gols marcados, menos cartões vermelhos, menos amarelos, sorteio.',
-    'Semifinais entre os classificados do mesmo grupo (1º A × 2º A e 1º B × 2º B), em ida e volta, com a volta na casa do 1º colocado. Empate no agregado vai aos pênaltis.',
-    'Final em ida e volta; a melhor campanha decide em casa; empate vai aos pênaltis.', 'O campeão ganha vaga na 3ª fase da Copa do Brasil de 2027.'],
-  notes: ['A lista vem com os 12 participantes da 1ª edição (o Caxias entrou no lugar do Internacional, que desistiu); troque quem quiser. Os grupos são sorteados por potes de força ao criar. Cartões não são simulados.'],
-  sources: [{ t: 'CBF — Regulamento Específico da Copa Sul-Sudeste 2026', u: 'https://files.clicrdc.com.br/wp-content/uploads/2026/03/REC_COPA_SUL_SUDESTE_2026_96e5c88253-1.pdf' }, { t: 'Wikipedia — 2026 Copa Sul-Sudeste', u: 'https://en.wikipedia.org/wiki/2026_Copa_Sul-Sudeste' }, { t: 'Jornal Grande Bahia — Grupos, formato e datas da Copa Sul-Sudeste', u: 'https://jornalgrandebahia.com.br/?p=1329805' }]
 });
 
 /* ======================== ESTADUAIS ======================== */

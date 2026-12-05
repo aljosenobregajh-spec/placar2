@@ -873,7 +873,7 @@ button.chip { cursor: pointer; font-family: inherit; }
 
 /* ================= Modo Brasil ================= */
 .br-tabs { margin-top: 0; }
-.br-tabs a { padding: 10px 16px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.br-tabs a { padding: 10px 12px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .br-tabs a:hover { color: var(--ink); }
 .br-tabs a.on { color: var(--ink); border-bottom-color: var(--leaf); font-weight: 500; }
 .br-done { display: inline-flex; }

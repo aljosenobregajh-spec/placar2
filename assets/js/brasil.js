@@ -4,8 +4,8 @@
 
 const BR = (() => {
   const B27 = globalThis.BR27, BB = globalThis.BRB;
-  const PARTS = [['A', 'Série A'], ['B', 'Série B'], ['C', 'Série C'], ['D', 'Série D'], ['CDB', 'Copa do Brasil'], ['LIB', 'Libertadores'], ['SULA', 'Sul-Americana']];
-  const TPL = { A: 'brasileirao-2027', B: 'serieb-2027', C: 'seriec-2027', D: 'seried-2027', CDB: 'copa-do-brasil-2027', LIB: 'libertadores-2027', SULA: 'sudamericana-2027' };
+  const PARTS = [['A', 'Série A'], ['B', 'Série B'], ['C', 'Série C'], ['D', 'Série D'], ['CDB', 'Copa do Brasil'], ['NE', 'Nordeste'], ['VERDE', 'Copa Verde'], ['LIB', 'Libertadores'], ['SULA', 'Sul-Americana']];
+  const TPL = { A: 'brasileirao-2027', B: 'serieb-2027', C: 'seriec-2027', D: 'seried-2027', CDB: 'copa-do-brasil-2027', NE: 'nordeste-2027', VERDE: 'copa-verde-2027', LIB: 'libertadores-2027', SULA: 'sudamericana-2027' };
   const EST = { 'acreano-2027': 'AC', 'alagoano-2027': 'AL', 'amapaense-2027': 'AP', 'amazonense-2027': 'AM', 'baiano-2027': 'BA', 'brasiliense-2027': 'DF', 'capixaba-2027': 'ES',
     'carioca-2027': 'RJ', 'catarinense-2027': 'SC', 'cearense-2027': 'CE', 'gaucho-2027': 'RS', 'goiano-2027': 'GO', 'maranhense-2027': 'MA', 'matogrossense-2027': 'MT',
     'mineiro-2027': 'MG', 'paraense-2027': 'PA', 'paraibano-2027': 'PB', 'paranaense-2027': 'PR', 'paulista-2027': 'SP', 'pernambucano-2627': 'PE', 'piauiense-2027': 'PI',
@@ -74,12 +74,50 @@ const BR = (() => {
   }
   const estName = (t, y) => (t.id === 'pernambucano-2627' ? `Campeonato Pernambucano ${y}` : t.name.replace('2027', y));
 
+  /* ---------- copas regionais (Nordeste e Verde = Copa Norte + Copa Centro-Oeste) ---------- */
+  function mkRegional(d, s) {
+    const R = s.rosters, y = s.year;
+    if (R.NE && !part(d, s, 'NE')) mk(d, s, 'NE', tpl(TPL.NE), BB.nordeste(), { teams: R.NE }, `Copa do Nordeste ${y}`);
+    if (R.VERDE && !part(d, s, 'VERDE')) mk(d, s, 'VERDE', tpl(TPL.VERDE), BB.verde(), R.VERDE, `Copa Verde ${y}`);
+  }
+  // temporadas criadas antes das copas regionais: monta as duas com o que der
+  function ensure(d, s) {
+    if (!s || (s.rosters.NE && s.rosters.VERDE)) return mkRegional(d, s);
+    const prev = s.prev && season(d, s.prev);
+    const R = prev && Reg.finished(part(d, prev, 'A') || {}) ? regionalRosters(d, prev, s.rosters) : { NE: B27.NE.slice(), VERDE: JSON.parse(JSON.stringify(B27.VERDE)) };
+    s.rosters.NE = s.rosters.NE || R.NE; s.rosters.VERDE = s.rosters.VERDE || R.VERDE;
+    mkRegional(d, s);
+  }
+  // participantes do ano seguinte: os melhores de cada estado nos estaduais, sem quem joga Libertadores/Sul-Americana
+  function regionalRosters(d, s, next) {
+    const conm = [...next.LIB.g, ...next.LIB.f2, ...next.LIB.f1, ...next.SULA.direct, ...next.SULA.f1];
+    const pick = (q, prevList) => {
+      const n = Object.values(q).reduce((a, b) => a + b, 0);
+      const got = statePicks(d, s, q, conm, n);
+      const pool = Object.keys(q).flatMap(uf => BASE_TEAMS.filter(t => stateOf(t.id) === uf).map(t => t.id));
+      return fill(got, n, [...(prevList || []), ...pool], conm);
+    };
+    const R = s.rosters;
+    const ne = pick(B27.QNE, R.NE);
+    const N = BB.split2(pick(B27.QN, R.VERDE && [...R.VERDE.n1, ...R.VERDE.n2])), C = BB.split2(pick(B27.QCO, R.VERDE && [...R.VERDE.c1, ...R.VERDE.c2]));
+    return { NE: ne, VERDE: { n1: N[0], n2: N[1], c1: C[0], c2: C[1] } };
+  }
+  // quem fica com a vaga de uma copa: o campeão; se ele já estiver na Série A, o vice e depois os semifinalistas
+  function cupPick(c, phase, ban) {
+    if (!c || !c.stages[phase]) return null;
+    const st = c.stages[phase], rds = st.rounds || [];
+    const order = [];
+    for (let r = rds.length - 1; r >= 0; r--) rds[r].ties.forEach(t => { [t.w, t.a, t.b].forEach(id => { if (id && !order.includes(id)) order.push(id); }); });
+    return order.find(id => !ban.has(id)) || null;
+  }
+
   /* ---------- criação ---------- */
   function rosters2027() {
     return {
       A: B27.A.slice(), B: B27.B.slice(), C: B27.C.slice(), D: B27.D.slice(),
       CDB: JSON.parse(JSON.stringify(B27.CDB)), LIB: JSON.parse(JSON.stringify(B27.LIB)),
-      SULA: { direct: B27.SULA.direct.slice(), f1: B27.SULA.f1.slice() }
+      SULA: { direct: B27.SULA.direct.slice(), f1: B27.SULA.f1.slice() },
+      NE: B27.NE.slice(), VERDE: JSON.parse(JSON.stringify(B27.VERDE))
     };
   }
   function createSeason(d, { year, rosters, prev }) {
@@ -93,6 +131,7 @@ const BR = (() => {
     if (R.C.length !== 24) cC.short = `${R.C.length} clubes · 2 grupos + quadrangulares + final`;
     mk(d, s, 'D', tpl(TPL.D), BB.serieD(), { main: R.D }, `Brasileirão Série D ${y}`);
     mk(d, s, 'CDB', tpl(TPL.CDB), BB.copa(R.CDB), { a: R.CDB.a, f3: R.CDB.f3, base: R.CDB.base }, `Copa do Brasil ${y}`);
+    mkRegional(d, s);
     mk(d, s, 'LIB', tpl(TPL.LIB), BB.lib(), { g: R.LIB.g, f2: R.LIB.f2, f1: R.LIB.f1 }, `Copa Libertadores ${y}`);
     mk(d, s, 'SULA', tpl(TPL.SULA), BB.sula(), { direct: R.SULA.direct, f1: R.SULA.f1, libF3: [], lib3: [] }, `Copa Sul-Americana ${y}`);
     INT.forEach(([k, nm]) => {
@@ -229,8 +268,12 @@ const BR = (() => {
 
     // Copa do Brasil: Série A na 5ª fase; 3ª fase = campeões da C e da D + o melhor de cada região na Série B
     const bOrder = finalOrder(Bc).filter(id => !nA.includes(id));
-    const reg = Object.keys(REGION).map(r => bOrder.find(id => regionOf(id) === r) || finalOrder(C).find(id => regionOf(id) === r && !nA.includes(id))).filter(Boolean);
-    const f3 = uniq([C.champion, D.champion, ...reg]).filter(id => !nA.includes(id));
+    // 3ª fase: campeões da Copa do Nordeste, Copa Norte, Copa Centro-Oeste, Série C e Série D; a vaga da Sul-Sudeste (suspensa) vai ao melhor do Sul/Sudeste na Série B
+    const NE = part(d, s, 'NE'), V = part(d, s, 'VERDE'), ban = new Set(nA), f3 = [];
+    const push = id => { if (id && !ban.has(id)) { f3.push(id); ban.add(id); } };
+    push(cupPick(NE, 1, ban)); push(cupPick(V, 1, ban)); push(cupPick(V, 2, ban)); push(C.champion); push(D.champion);
+    push(bOrder.find(id => regionOf(id) === 'SSE' && !ban.has(id)));
+    if (!NE || !V) Object.keys(REGION).forEach(r => push(bOrder.find(id => regionOf(id) === r && !ban.has(id))));
     const nf3 = fill(f3, 6, bOrder, nA);
     const baseN = Object.values(QCDB).reduce((x, y) => x + y, 0);
     const base = fill(statePicks(d, s, QCDB, [...nA, ...nf3], baseN), baseN, [...nB, ...nC, ...nD], [...nA, ...nf3]);
@@ -251,7 +294,8 @@ const BR = (() => {
     const LIB = { g: pad(g, 28, R.LIB.g).slice(0, 28), f2: pad(f2, 13, R.LIB.f2).slice(0, 13), f1: pad(f1, 6, R.LIB.f1).slice(0, 6) };
     const SULA = { direct: pad(sDirect, 12, R.SULA.direct).slice(0, 12), f1: pad(sF1, 32, R.SULA.f1).slice(0, 32) };
 
-    return { A: nA, B: nB, C: nC, D: nD, CDB: { a: nA, f3: nf3, base }, LIB, SULA,
+    const RG = regionalRosters(d, s, { LIB, SULA });
+    return { A: nA, B: nB, C: nC, D: nD, CDB: { a: nA, f3: nf3, base }, LIB, SULA, NE: RG.NE, VERDE: RG.VERDE,
       moves: { relA, upB, relB, upC, relC, upD, holders, cdb: b.cdb, berths: b } };
   }
   /* ---------- força dos clubes (só no Modo Brasil) ---------- */
@@ -314,5 +358,5 @@ const BR = (() => {
     return Object.values(rows).sort((x, y) => (y.LIB.length - x.LIB.length) || (y.A.length - x.A.length) || (y.CDB.length - x.CDB.length) || (y.SULA.length - x.SULA.length));
   }
 
-  return { INT, foreign, BOOST_MAX, withBoost, PARTS, EST, REGION_CUP, seasons, season, compsOf, part, estaduais, createSeason, prepare, waitingFor, berths, zonesA, unfinished, finishAll, nextRosters, createNext, removeSeason, progress, hall, finalOrder, stateOf };
+  return { ensure, INT, foreign, BOOST_MAX, withBoost, PARTS, EST, REGION_CUP, seasons, season, compsOf, part, estaduais, createSeason, prepare, waitingFor, berths, zonesA, unfinished, finishAll, nextRosters, createNext, removeSeason, progress, hall, finalOrder, stateOf };
 })();
