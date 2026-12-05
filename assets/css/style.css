@@ -872,10 +872,14 @@ button.chip { cursor: pointer; font-family: inherit; }
 @media (max-width: 640px) { .games.cmp.two { grid-template-columns: 1fr; } }
 
 /* ================= Modo Brasil ================= */
-.br-tabs { margin-top: 0; }
-.br-tabs a { padding: 10px 12px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.br-tabs a:hover { color: var(--ink); }
-.br-tabs a.on { color: var(--ink); border-bottom-color: var(--leaf); font-weight: 500; }
+.br-tabs { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; padding-bottom: 14px; margin: 4px 0 22px; border-bottom: 1px solid var(--line); }
+.br-grp { display: flex; flex-direction: column; gap: 6px; }
+.br-grp > small { font-size: 12px; color: var(--ink-3, var(--ink-2)); padding-left: 2px; }
+.br-grp > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.br-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s; }
+.br-chip:hover { border-color: var(--ink-3, #999); color: var(--ink); }
+.br-chip.on { background: var(--ink); border-color: var(--ink); color: var(--white); font-weight: 500; }
+.br-chip:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 .br-done { display: inline-flex; }
 .br-promo { grid-template-columns: 190px 1fr auto; }
 .br-promo-logos { display: flex; gap: 10px; align-items: center; justify-content: center; }
@@ -893,7 +897,8 @@ button.chip { cursor: pointer; font-family: inherit; }
 @media (max-width: 720px) {
   .br-promo { grid-template-columns: 1fr; }
   .br-promo-logos { justify-content: flex-start; }
-  .br-tabs a { padding: 10px 12px; }
+  .br-tabs { gap: 10px 14px; }
+  .br-chip { padding: 6px 11px; font-size: 13.5px; }
 }
 
 .br-int { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }

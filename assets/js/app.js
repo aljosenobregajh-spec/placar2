@@ -1919,6 +1919,11 @@ function render() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const page = parts[0] || '';
   const app = $('#app');
+  // listas com rolagem própria (jogos ao lado da tabela, barras de abas) mantêm a posição ao redesenhar
+  const KEEP = '.live-games, .br-tabs, .tabs, .table-wrap';
+  const keepKey = location.hash;
+  const kept = UI.keptHash === keepKey ? [...app.querySelectorAll(KEEP)].map(el => [el.scrollTop, el.scrollLeft]) : [];
+  UI.keptHash = keepKey;
   // modo Copa: a força das seleções acompanha o ranking do ciclo (só dentro do ciclo)
   const cyId = page === 'c' ? (Store.d.comps.find(x => x.id === parts[1]) || {}).cycle : page === 'copa' ? parts[1] : null;
   const cyB = cyId && (Store.d.cycles || []).find(x => x.id === cyId);
@@ -1933,6 +1938,7 @@ function render() {
   else if (page === 'brasil') app.innerHTML = Pages.brasil(parts[1], parts[2]);
   else if (page === 'clubes') app.innerHTML = Pages.clubes();
   else app.innerHTML = Pages.home();
+  if (kept.length) app.querySelectorAll(KEEP).forEach((el, n) => { if (kept[n]) { el.scrollTop = kept[n][0]; el.scrollLeft = kept[n][1]; } });
   document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? (((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).brs) ? 'brasil' : 'competicoes') : page)));
   if (page === '') heroDemo();
   // gráfico de evolução: em telas estreitas, rola até a rodada atual

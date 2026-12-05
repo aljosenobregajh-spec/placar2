@@ -17,9 +17,20 @@ function brPromoHTML() {
 // barra de abas: aparece no painel e em cada competição da temporada
 function brTabsHTML(s, on) {
   const P = k => BR.part(Store.d, s, k);
-  const tabs = [['resumo', 'Resumo', `#/brasil/${s.id}`], ...BR.PARTS.map(([k, l]) => [k, l, P(k) ? `#/c/${P(k).id}` : null]), ['est', 'Estaduais', `#/brasil/${s.id}/estaduais`]];
+  const lab = Object.fromEntries(BR.PARTS);
+  const chip = (k, l, h) => {
+    const c = k !== 'resumo' && k !== 'est' && P(k);
+    return h ? `<a href="${h}" class="br-chip${on === k ? ' on' : ''}">${l}${c && c.champion ? `<span class="br-done" title="Encerrada · campeão: ${esc(nameOf(c.champion))}">${crest(c.champion, 16)}</span>` : ''}</a>` : '';
+  };
+  const part = k => chip(k, lab[k], P(k) ? `#/c/${P(k).id}` : null);
+  const grp = (title, keys) => { const h = keys.map(part).join(''); return h ? `<div class="br-grp"><small>${title}</small><div>${h}</div></div>` : ''; };
   return `<a class="back-link" href="#/brasil">${I.left} Modo Brasil · ${esc(s.name)}</a>
-    <nav class="tabs br-tabs">${tabs.filter(t => t[2]).map(([k, l, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}">${l}${(() => { const c = k.length <= 4 && P(k); return c && c.champion ? ` <span class="br-done" title="Encerrada">${crest(c.champion, 16)}</span>` : ''; })()}</a>`).join('')}</nav>`;
+    <nav class="br-tabs">
+      <div class="br-grp"><small>Temporada</small><div>${chip('resumo', 'Resumo', `#/brasil/${s.id}`)}${chip('est', 'Estaduais', `#/brasil/${s.id}/estaduais`)}</div></div>
+      ${grp('Brasileirão', ['A', 'B', 'C', 'D'])}
+      ${grp('Copas nacionais', ['CDB', 'NE', 'VERDE'])}
+      ${grp('Continentais', ['LIB', 'SULA'])}
+    </nav>`;
 }
 
 function brSeasonCard(s) {
