@@ -1929,7 +1929,11 @@ function render() {
   const cyB = cyId && (Store.d.cycles || []).find(x => x.id === cyId);
   const brId = page === 'c' ? (Store.d.comps.find(x => x.id === parts[1]) || {}).brs : page === 'brasil' ? parts[1] : null;
   const brB = brId && BR.season(Store.d, brId);
-  try { Engine.setBoost(cyB ? WC.boost(Store.d, cyB) : brB ? brB.boost || null : null); } catch (e) { Engine.setBoost(null); }
+  try {
+    Engine.setChaosAdd(0);
+    if (brB) BR.apply(brB, page === 'c' ? Store.d.comps.find(x => x.id === parts[1]) : null);
+    else Engine.setBoost(cyB ? WC.boost(Store.d, cyB) : null);
+  } catch (e) { Engine.setBoost(null); Engine.setChaosAdd(0); }
   if (page === '') app.innerHTML = Pages.home();
   else if (page === 'partida') app.innerHTML = Pages.partida();
   else if (page === 'competicoes') app.innerHTML = Pages.competicoes();

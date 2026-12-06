@@ -87,7 +87,7 @@ function brMovesHTML(s) {
 }
 // ajustes de força desta temporada (só valem no Modo Brasil)
 function brBoostHTML(s) {
-  const B = s.boost || {}, ks = Object.keys(B);
+  const B = BR.boostFor(s, null), ks = Object.keys(B).filter(k => Math.abs(B[k]) >= 0.1);
   if (!ks.length) return `<p class="hint" style="margin-top:22px">Força dos clubes: em ${s.year} todos começam com a força normal do site. A cada virada de ano, a força muda um pouco (campanha, títulos, acesso e queda), só dentro deste modo.</p>`;
   const up = ks.filter(k => B[k] > 0).sort((a, b) => B[b] - B[a]).slice(0, 8), dn = ks.filter(k => B[k] < 0).sort((a, b) => B[a] - B[b]).slice(0, 8);
   const v = x => `${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')}`;
@@ -95,7 +95,7 @@ function brBoostHTML(s) {
   return `<div class="section-head" style="margin-top:28px"><h3>Força em ${s.year}</h3><span class="aside">${ks.length} clubes com ajuste</span></div>
     <div class="br-berths"><div class="wc-block"><h4 style="margin-bottom:8px">Em alta</h4><ul class="br-list">${up.map(id => li(id, 'wc-up')).join('')}</ul></div>
       <div class="wc-block"><h4 style="margin-bottom:8px">Em baixa</h4><ul class="br-list">${dn.map(id => li(id, 'wc-down')).join('')}</ul></div></div>
-    <p class="hint" style="margin-top:12px">Ajuste discreto, só dentro do Modo Brasil: a cada virada de ano conta a campanha na série, títulos, acesso e queda. O ajuste antigo perde 30% por ano e fica entre −${BR.BOOST_MAX} e +${BR.BOOST_MAX} de força. Fora deste modo, nada muda.</p>`;
+    <p class="hint" style="margin-top:12px">Só dentro do Modo Brasil. Soma duas coisas: o ajuste acumulado (campanha, títulos, acesso e queda; perde 30% por ano e fica entre −${BR.BOOST_MAX} e +${BR.BOOST_MAX}) e a fase do ano, sorteada a cada temporada (até ±4). Quem joga Libertadores ou Sul-Americana perde 1 de força nas competições nacionais (rodízio do elenco), e o fator zebra é 20 pontos maior que no resto do site.</p>`;
 }
 function brSeasonPage(id, sub) {
   const s = brSeason(id);
@@ -150,7 +150,7 @@ function brInit() {
     },
     brSimEst: () => {
       const s = brCurrent(); if (!s) return;
-      BR.withBoost(s, () => BR.estaduais(Store.d, s).forEach(c => { if (!Reg.finished(c)) Reg.simulateAll(c); }));
+      BR.estaduais(Store.d, s).forEach(c => { if (!Reg.finished(c)) { BR.apply(s, c); Reg.simulateAll(c); } }); BR.release();
       Store.save(); render(); toast('Estaduais simulados.');
     },
     brNext: () => {

@@ -33,7 +33,7 @@ const Engine = (() => {
   }
   const fallbackTeam = id => ({ id, name: 'Clube removido', short: '???', atk: 60, def: 60, colors: ['#999', '#fff'] });
   // ajuste de força por competição (modo Copa: segue o ranking do ciclo); null = sem ajuste
-  let boost = null;
+  let boost = null, chaosAdd = 0;
   const T = id => {
     const t = getTeam(id) || fallbackTeam(id);
     const b = boost && boost[id];
@@ -42,7 +42,7 @@ const Engine = (() => {
 
   /* ---------- Força e expectativa de gols ---------- */
   function baseLambdas(h, a, neutral) {
-    const chaos = settings.chaos / 100;
+    const chaos = Math.min(100, settings.chaos + chaosAdd) / 100;
     const k = 0.047 * (1 - chaos * 0.45);
     const base = 1.0 * (settings.goals ?? 1);
     const hadv = neutral ? 0 : 0.13 * settings.homeAdv;
@@ -54,7 +54,7 @@ const Engine = (() => {
     const la = base * Math.exp(k * sat(a.atk - h.def) - hadv * 0.7 - 0.13 * altKm);
     return [clamp(lh, 0.1, 5), clamp(la, 0.1, 5)];
   }
-  const sigma = () => 0.06 + (settings.chaos / 100) * 0.34;
+  const sigma = () => 0.06 + (Math.min(100, settings.chaos + chaosAdd) / 100) * 0.34;
 
   function poissonPmf(l, n) {
     const out = []; let p = Math.exp(-l);
@@ -855,6 +855,7 @@ const Engine = (() => {
     finished: comp => comp.reg ? Reg.finished(comp) : !!comp.champion,
     T, roundRobin, matchdays, venuePenalty, swissGames, assignRounds, bracketOrder, roundName, shootout, updateTie, restoreBo3, nextPow2,
     setFast(v) { fast = !!v; },
+    setChaosAdd(n) { chaosAdd = n || 0; },
     setBoost(m) { boost = m && Object.keys(m).length ? m : null; },
     configure(o) { if (o.getTeam) getTeam = o.getTeam; if (o.settings) settings = o.settings; },
     ovr, uid, shuffle, probabilities, playMatch, newMatch, newTie, playTieLeg, tieAggregate, matchWinner,

@@ -231,7 +231,7 @@ const BR = (() => {
   function finishAll(d, s) {
     let guard = 0;
     while (unfinished(d, s).length && guard++ < 60) {
-      compsOf(d, s).forEach(c => { prepare(d, c); if (Reg.awaiting(c) < 0 && !Reg.finished(c)) Reg.simulateAll(c); });
+      compsOf(d, s).forEach(c => { prepare(d, c); if (Reg.awaiting(c) < 0 && !Reg.finished(c)) { apply(s, c); Reg.simulateAll(c); } });
     }
     compsOf(d, s).forEach(c => prepare(d, c));
   }
@@ -325,7 +325,28 @@ const BR = (() => {
     return out;
   }
   // aplica a força da temporada nas simulações feitas por aqui (e devolve como estava)
-  function withBoost(s, fn) { Engine.setBoost(s.boost || null); try { return fn(); } finally { Engine.setBoost(null); } }
+  // fase do ano: cada temporada sorteia altos e baixos (±4 no máximo), independente da campanha
+  const ZEBRA = 20;          // fator zebra extra dentro do Modo Brasil
+  const ROTATION = 1;        // quem joga Libertadores/Sul-Americana poupa um pouco nas competições nacionais
+  function form(s) {
+    if (s.form) return s.form;
+    const f = {}, R = s.rosters, ids = uniq([...R.A, ...R.B, ...R.C, ...R.D, ...R.LIB.g, ...R.LIB.f2, ...R.LIB.f1, ...R.SULA.direct, ...R.SULA.f1]);
+    ids.forEach(id => { const g = (Math.random() + Math.random() + Math.random() - 1.5) * 3.2; const v = Math.round(Math.max(-4, Math.min(4, g)) * 10) / 10; if (Math.abs(v) >= 0.2) f[id] = v; });
+    return (s.form = f);
+  }
+  // força usada numa competição: ajuste acumulado + fase do ano − rodízio (só A, B, C, D e Copa do Brasil)
+  function boostFor(s, comp) {
+    const out = { ...(s.boost || {}) }, f = form(s);
+    Object.entries(f).forEach(([id, v]) => { out[id] = (out[id] || 0) + v; });
+    if (comp && ['A', 'B', 'C', 'D', 'CDB'].includes(comp.part)) {
+      const R = s.rosters;
+      [...R.LIB.g, ...R.LIB.f2, ...R.LIB.f1, ...R.SULA.direct, ...R.SULA.f1].forEach(id => { out[id] = (out[id] || 0) - ROTATION; });
+    }
+    return out;
+  }
+  function apply(s, comp) { Engine.setBoost(boostFor(s, comp)); Engine.setChaosAdd(ZEBRA); }
+  function release() { Engine.setBoost(null); Engine.setChaosAdd(0); }
+  function withBoost(s, fn) { apply(s, null); try { return fn(); } finally { release(); } }
 
   function createNext(d, s) {
     withBoost(s, () => finishAll(d, s));
@@ -358,5 +379,5 @@ const BR = (() => {
     return Object.values(rows).sort((x, y) => (y.LIB.length - x.LIB.length) || (y.A.length - x.A.length) || (y.CDB.length - x.CDB.length) || (y.SULA.length - x.SULA.length));
   }
 
-  return { ensure, INT, foreign, BOOST_MAX, withBoost, PARTS, EST, REGION_CUP, seasons, season, compsOf, part, estaduais, createSeason, prepare, waitingFor, berths, zonesA, unfinished, finishAll, nextRosters, createNext, removeSeason, progress, hall, finalOrder, stateOf };
+  return { boostFor, apply, release, form, ensure, INT, foreign, BOOST_MAX, withBoost, PARTS, EST, REGION_CUP, seasons, season, compsOf, part, estaduais, createSeason, prepare, waitingFor, berths, zonesA, unfinished, finishAll, nextRosters, createNext, removeSeason, progress, hall, finalOrder, stateOf };
 })();
