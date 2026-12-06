@@ -199,11 +199,19 @@ const BR = (() => {
     const next = () => order.find(id => !taken.has(id));
     for (let k = 0; k < 4; k++) { const id = next(); if (id) { group.push(id); taken.add(id); } }
     // vaga do campeão da Copa do Brasil: só entra quando a copa acabar; se ele já tiver vaga, passa ao próximo da tabela
-    if (cdb && !taken.has(cdb)) { group.push(cdb); taken.add(cdb); } else if (cdb) { const id = next(); if (id) { group.push(id); taken.add(id); } }
+    let cdbVice = null;
+    if (cdb && !taken.has(cdb)) { group.push(cdb); taken.add(cdb); }
+    else if (cdb) {
+      // campeão já classificado: a vaga vai para o vice da Copa do Brasil (como o Grêmio em 2026); se ele também já tiver vaga, passa ao próximo da tabela
+      const st = CB.stages[CB.stages.length - 1], fin = st && st.rounds && st.rounds[st.rounds.length - 1] && st.rounds[st.rounds.length - 1].ties[0];
+      const vice = fin ? (fin.w === fin.a ? fin.b : fin.a) : null;
+      const id = vice && !taken.has(vice) ? vice : next();
+      if (id) { group.push(id); taken.add(id); if (id === vice) cdbVice = vice; }
+    }
     for (let k = 0; k < 2; k++) { const id = next(); if (id) { f2.push(id); taken.add(id); } }
     const rel = new Set(order.slice(16));
     for (const id of order) { if (sula.length >= 6) break; if (!taken.has(id) && !rel.has(id)) { sula.push(id); taken.add(id); } }
-    return { holders, lib: L && L.champion, sul: SU && SU.champion, cdb, group, f2, sula, order };
+    return { holders, lib: L && L.champion, sul: SU && SU.champion, cdb, cdbVice, group, f2, sula, order };
   }
   // faixas coloridas da Série A, ajustadas aos campeões já conhecidos
   const HOLDER = '#1F5F17', CDBC = '#2F8F6A';
@@ -212,7 +220,7 @@ const BR = (() => {
     const put = (id, color, label) => { const p = b.order.indexOf(id); if (p >= 0 && !lab[p]) lab[p] = { color, label }; };
     if (b.lib) put(b.lib, HOLDER, 'Libertadores (atual campeão da Libertadores)');
     if (b.sul) put(b.sul, HOLDER, 'Libertadores (atual campeão da Sul-Americana)');
-    b.group.forEach(id => put(id, id === b.cdb ? CDBC : Z.lib, id === b.cdb ? 'Libertadores (campeão da Copa do Brasil)' : 'Libertadores (fase de grupos)'));
+    b.group.forEach(id => put(id, id === b.cdb || id === b.cdbVice ? CDBC : Z.lib, id === b.cdb ? 'Libertadores (campeão da Copa do Brasil)' : id === b.cdbVice ? 'Libertadores (vice da Copa do Brasil)' : 'Libertadores (fase de grupos)'));
     b.f2.forEach(id => put(id, Z.prelib, 'Libertadores (2ª fase)'));
     b.sula.forEach(id => put(id, Z.sula, 'Sul-Americana'));
     for (let p = 16; p < 20; p++) lab[p] = { color: Z.rel, label: 'Rebaixamento' };
