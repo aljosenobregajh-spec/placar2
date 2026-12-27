@@ -465,7 +465,7 @@ const RAW_TEAMS = [
   ['serrano-pe', 'Serrano', 'SER', 'BRA-PE', '#F2E205', '#111111', 52, 52, 'serrano-pe'],
   ['sete-de-setembro-pe', 'Sete de Setembro', 'SSE', 'BRA-PE', '#1E8A3E', '#FFFFFF', 52, 51, 'sete-de-setembro-pe'],
   ['ypiranga-pe', 'Ypiranga-PE', 'YPI', 'BRA-PE', '#3D4A9E', '#FFFFFF', 53, 53, 'ypiranga-pe'],
-  ['ibis', 'Íbis', 'IBI', 'BRA-PE', '#D7262C', '#111111', 47, 46, 'ibis'],
+  ['ibis', 'Íbis', 'IBI', 'BRA-PE', '#D7262C', '#111111', 52, 52, 'ibis'],
   ['afogados', 'Afogados', 'AFO', 'BRA-PE', '#C8102E', '#1E3A8A', 56, 55, 'afogados'],
   ['america-pe', 'América-PE', 'AME', 'BRA-PE', '#1E7B34', '#FFFFFF', 54, 53, 'america-pe'],
   // Sudeste e Centro-Oeste · elite estadual 2027 fora das séries (cores ajustadas pelos escudos)

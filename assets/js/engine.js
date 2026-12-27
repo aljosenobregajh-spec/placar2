@@ -34,10 +34,12 @@ const Engine = (() => {
   const fallbackTeam = id => ({ id, name: 'Clube removido', short: '???', atk: 60, def: 60, colors: ['#999', '#fff'] });
   // ajuste de força por competição (modo Copa: segue o ranking do ciclo); null = sem ajuste
   let boost = null, chaosAdd = 0;
+  let extra = null;   // Modo Técnico: ajuste separado de ataque e defesa num jogo { id: { atk, def } }
   const T = id => {
     const t = getTeam(id) || fallbackTeam(id);
     const b = boost && boost[id];
-    return b ? { ...t, atk: t.atk + b, def: t.def + b } : t;
+    const x = extra && extra[id];
+    return b || x ? { ...t, atk: t.atk + (b || 0) + (x ? x.atk : 0), def: t.def + (b || 0) + (x ? x.def : 0) } : t;
   };
 
   /* ---------- Força e expectativa de gols ---------- */
@@ -855,6 +857,9 @@ const Engine = (() => {
     finished: comp => comp.reg ? Reg.finished(comp) : !!comp.champion,
     T, roundRobin, matchdays, venuePenalty, swissGames, assignRounds, bracketOrder, roundName, shootout, updateTie, restoreBo3, nextPow2,
     setFast(v) { fast = !!v; },
+    setExtra(m) { extra = m || null; },
+    // gols esperados num jogo e a variação do dia (para simular em pedaços)
+    lambdas: (h, a, neutral) => baseLambdas(T(h), T(a), neutral), sigma: () => sigma(), poisson, gauss,
     setChaosAdd(n) { chaosAdd = n || 0; },
     setBoost(m) { boost = m && Object.keys(m).length ? m : null; },
     configure(o) { if (o.getTeam) getTeam = o.getTeam; if (o.settings) settings = o.settings; },

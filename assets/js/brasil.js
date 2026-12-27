@@ -58,8 +58,10 @@ const BR = (() => {
     return t;
   };
 
-  const seasons = d => d.brSeasons || [];
-  const season = (d, id) => seasons(d).find(s => s.id === id);
+  // temporadas de uma carreira do Modo Técnico (s.tc) usam a mesma lógica, mas não aparecem nas listas do Modo Brasil
+  const allSeasons = d => d.brSeasons || [];
+  const seasons = d => allSeasons(d).filter(s => !s.tc);
+  const season = (d, id) => allSeasons(d).find(s => s.id === id);
   const compsOf = (d, s) => d.comps.filter(c => c.brs === s.id);
   const part = (d, s, k) => d.comps.find(c => c.brs === s.id && c.part === k);
   const estaduais = (d, s) => compsOf(d, s).filter(c => c.part.startsWith('EST:'));
@@ -375,8 +377,8 @@ const BR = (() => {
   }
   function removeSeason(d, s) {
     d.comps = d.comps.filter(c => c.brs !== s.id);
-    d.brSeasons = seasons(d).filter(x => x.id !== s.id);
-    seasons(d).forEach(x => { if (x.next === s.id) x.next = null; if (x.prev === s.id) x.prev = null; });
+    d.brSeasons = allSeasons(d).filter(x => x.id !== s.id);
+    allSeasons(d).forEach(x => { if (x.next === s.id) x.next = null; if (x.prev === s.id) x.prev = null; });
   }
   function progress(d, s) {
     const cs = compsOf(d, s); if (!cs.length) return 0;

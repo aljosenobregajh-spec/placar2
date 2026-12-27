@@ -351,7 +351,7 @@ const Pages = {};
 Pages.home = () => {
   const serieA = Teams.list.filter(t => t.league === 'BRA-A');
   const top5 = Teams.list.slice().sort((a, b) => ovr(b) - ovr(a) || b.atk - a.atk).slice(0, 5);
-  const comps = Store.d.comps.slice(-3).reverse();
+  const comps = Store.d.comps.filter(c => !c.tc && !String(c.part || '').startsWith('INT:')).slice(-3).reverse();
   const collage = serieA.slice(0, 9);
   return `
   <section class="hero"><div class="wrap">
@@ -623,6 +623,7 @@ Pages.competicoes = () => {
       <div class="comp-list" style="margin-bottom:44px">${comps.map(compCard).join('')}</div>` : ''}
     ${wcPromoHTML()}
     ${brPromoHTML()}
+    ${tcPromoHTML()}
     ${groups.map(([g, list], gi) => `
       <div class="section-head" style="margin-top:${gi ? 34 : 0}px"><h2 style="font-size:19px">${esc(g)}</h2></div>
       <div class="tpl-grid">
@@ -1329,7 +1330,7 @@ Pages.comp = id => {
 
   return `<section class="page"><div class="wrap">
     ${cyc ? `<a class="back-link" href="#/copa/${cyc.id}">${I.left} ${esc(cyc.name)} · painel do ciclo</a>` : ''}
-    ${brs ? brTabsHTML(brs, c.part.startsWith('EST:') ? 'est' : c.part) : ''}
+    ${c.tc ? `<a class="back-link" href="#/tecnico/${c.tc}/competicoes">${I.left} Modo Técnico</a>` : brs ? brTabsHTML(brs, c.part.startsWith('EST:') ? 'est' : c.part) : ''}
     <div class="comp-hero">
       <div class="badge ${compCrest(c) ? '' : 'plain'}">${compCrest(c) ? `<img src="${esc(compCrest(c))}" alt="">` : FORMAT_ICON[c.format] || I.trophy}</div>
       <div>
@@ -1349,7 +1350,7 @@ Pages.comp = id => {
       </div>
     </div>
     ${c.champion ? `<div class="champion">${crest(c.champion, 64)}<div><small>Campeão</small><h2>${esc(nameOf(c.champion))}</h2></div><span style="margin-left:auto;width:42px;height:42px;display:block">${I.trophy}</span></div>` : ''}
-    ${locked ? `<div class="callout"><div><b>Etapa encerrada.</b> A etapa seguinte do ciclo já começou, então estes resultados não podem mais ser alterados aqui. Para voltar atrás, use o Desfazer do painel do ciclo.</div><a class="btn btn-dark btn-sm" href="#/copa/${cyc.id}">Abrir painel</a></div>` : ''}
+    ${c.tc ? '' : locked ? `<div class="callout"><div><b>Etapa encerrada.</b> A etapa seguinte do ciclo já começou, então estes resultados não podem mais ser alterados aqui. Para voltar atrás, use o Desfazer do painel do ciclo.</div><a class="btn btn-dark btn-sm" href="#/copa/${cyc.id}">Abrir painel</a></div>` : ''}
     ${c.reg ? outcomesHTML(c) : ''}
     ${c.reg && (tplOf(c) || {}).nextSeason && Reg.finished(c) ? `<div class="callout next-season"><div><b>Temporada encerrada</b><span>${c.nextSeasonId && Store.d.comps.some(x => x.id === c.nextSeasonId) ? 'A próxima edição já foi criada com os acessos e descensos.' : 'Crie a próxima edição: as ligas já saem montadas com quem subiu e quem caiu, e esta temporada continua salva.'}</span></div>
       ${c.nextSeasonId && Store.d.comps.some(x => x.id === c.nextSeasonId) ? `<a class="btn btn-dark btn-sm" href="#/c/${c.nextSeasonId}">Abrir próxima temporada</a>` : `<button class="btn btn-lime btn-sm" data-act="nextSeason">Criar próxima temporada</button>`}</div>` : ''}
@@ -1536,6 +1537,7 @@ const BULK = {
   wc: { title: 'Excluir ciclos', one: 'ciclo', many: 'ciclos', list: () => (Store.d.cycles || []).slice().sort((a, b) => b.created - a.created), sub: c => `Sede${c.hosts.length > 1 ? 's' : ''}: ${c.hosts.map(nameOf).join(', ')}`, del: c => WC.removeCycle(Store.d, c) },
   comp: { title: 'Excluir competições', one: 'competição', many: 'competições', list: () => Store.d.comps.filter(c => !c.cycle && !c.brs).reverse(), sub: c => (c.champion ? `Campeão: ${nameOf(c.champion)}` : `${Math.round(Engine.progress(c) * 100)}% concluída`), del: c => { Store.d.comps = Store.d.comps.filter(x => x !== c); } }
 };
+BULK.tc = { title: 'Excluir carreiras', one: 'carreira', many: 'carreiras', list: () => TC.list(Store.d).slice().reverse(), sub: c => `${c.club ? nameOf(c.club) : 'Sem clube'} · ${c.year}`, del: c => TC.remove(Store.d, c) };
 const bulkBtn = kind => `<button class="btn btn-ghost btn-sm btn-danger" data-act="bulkOpen" data-v="${kind}">Excluir ${BULK[kind].many}</button>`;
 function bulkHTML() {
   const B = UI.bulk, K = BULK[B.kind], items = K.list(), n = B.sel.size, all = n === items.length;
@@ -1548,8 +1550,8 @@ function bulkHTML() {
 
 /* ================= Ações ================= */
 const saveComp = () => { Store.save(); render(); };
-const lockedComp = c => !!(c && c.cycle && WC.isLocked(Store.d, c));
-const lockedMsg = () => toast('Etapa encerrada: a seguinte já começou. Use o Desfazer do painel do ciclo.');
+const lockedComp = c => !!(c && (c.tc || (c.cycle && WC.isLocked(Store.d, c))));
+const lockedMsg = () => toast((currentComp() || {}).tc ? 'No Modo Técnico o resultado é definitivo.' : 'Etapa encerrada: a seguinte já começou. Use o Desfazer do painel do ciclo.');
 const currentComp = () => {
   const id = location.hash.split('/')[2];
   return Store.d.comps.find(c => c.id === id);
@@ -1715,7 +1717,7 @@ const Actions = {
   bulkGo: () => {
     const B = UI.bulk, K = BULK[B.kind], gone = K.list().filter(x => B.sel.has(x.id));
     if (!gone.length) return;
-    UI.bulkUndo = JSON.stringify({ comps: Store.d.comps, cycles: Store.d.cycles, brSeasons: Store.d.brSeasons });
+    UI.bulkUndo = JSON.stringify({ comps: Store.d.comps, cycles: Store.d.cycles, brSeasons: Store.d.brSeasons, careers: Store.d.careers });
     gone.forEach(K.del); Store.save(); Modal.close(); render();
     toast(`${gone.length} ${gone.length === 1 ? K.one : K.many} fora da lista. <button class="toast-btn" data-act="bulkUndo">Desfazer</button>`, 12000);
   },
@@ -2036,13 +2038,14 @@ function render() {
   else if (page === 'c') put(Pages.comp(parts[1]));
   else if (page === 'copa') put(Pages.copa(parts[1]));
   else if (page === 'brasil') put(Pages.brasil(parts[1], parts[2]));
+  else if (page === 'tecnico') put(Pages.tecnico(parts[1], parts[2]));
   else if (page === 'clubes') put(Pages.clubes());
   else put(Pages.home());
   const tabNow = page === 'c' ? (UI.comp[parts[1]] || {}).tab : page === 'copa' && parts[1] ? (UI.wc[parts[1]] || {}).tab : '';
   UI.viewKey = `${location.hash}|${tabNow || ''}`;
   fitLive();
   if (anchor) holdAnchor(anchor);
-  document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? (((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).brs) ? 'brasil' : 'competicoes') : page)));
+  document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? ((Store.d.comps.find(x => x.id === parts[1]) || {}).tc ? 'tecnico' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).brs) ? 'brasil' : 'competicoes') : page)));
   if (page === '') heroDemo();
   // gráfico de evolução: em telas estreitas, rola até a rodada atual
   const ew = document.querySelector('.evo-wrap');
@@ -2054,6 +2057,7 @@ window.addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', w
 
 wcInit();
 brInit();
+tcInit();
 (async () => {
   await Store.load();
   Store.d.comps.forEach(Conmebol.fix);
