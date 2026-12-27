@@ -65,7 +65,7 @@ function wcListPage() {
   const series = [...new Set(cycles.map(c => c.series))];
   return `<section class="page"><div class="wrap">
     <div class="page-head"><div><img class="wc-wordmark" src="${WC.CUP_LOGO}" alt="Copa do Mundo"><p>Um ciclo completo: você escolhe as sedes, o site ajusta as vagas e o formato das eliminatórias de cada confederação, e tudo segue até a final da Copa de 48 seleções.</p></div>
-      <button class="btn btn-lime" data-act="wcNew">${I.plus} Novo ciclo</button></div>
+      <div class="head-acts">${cycles.length ? bulkBtn('wc') : ''}<button class="btn btn-lime" data-act="wcNew">${I.plus} Novo ciclo</button></div></div>
     ${cycles.length ? `<div class="comp-list">${cycles.map(wcCycleCard).join('')}</div>
       ${series.map((s, i) => `<div class="section-head" style="margin-top:40px"><h2 style="font-size:22px">Seleções campeãs${series.length > 1 ? ` · série ${series.length - i}` : ''}</h2></div>${wcHallHTML(s)}`).join('')}`
     : `<div class="panel empty"><h3>Nenhum ciclo criado</h3><p>Comece escolhendo as sedes. As eliminatórias são sorteadas na hora.</p><p style="margin-top:14px"><button class="btn btn-dark" data-act="wcNew">Criar o primeiro ciclo</button></p></div>`}
@@ -322,7 +322,7 @@ function wcInit() {
     },
     wcTab: el => { UI.wc[wcCurrent().id].tab = el.dataset.v; render(); },
     wcRankConf: el => { const U = UI.wc[wcCurrent().id]; U.rankConf = el.dataset.v; U.rankAll = false; render(); },
-    wcRankAll: () => { UI.wc[wcCurrent().id].rankAll = true; const y = window.scrollY; render(); window.scrollTo(0, y); }
+    wcRankAll: () => { UI.wc[wcCurrent().id].rankAll = true; render(); }
   });
   Object.assign(Inputs, {
     wcYear: el => { const v = parseInt(el.value, 10); if (v) UI.wcWizard.year = v; },

@@ -20,7 +20,8 @@ const TB = {
   FRA: ['pts', 'gd', 'gf', 'h2h'],
   POR: ['pts', 'h2h', 'gd', 'w', 'gf'],
   UEFA: ['pts', 'gd', 'gf', 'ag', 'w', 'aw'],
-  CONMEBOL: ['pts', 'gd', 'gf', 'ag', 'h2h'],
+  CONMEBOL: ['pts', 'h2h', 'gd', 'gf'],   // desde 2026 o confronto direto vem primeiro
+  ECU: ['pts', 'gd', 'gf', 'ag', 'h2h'],
   GD: ['pts', 'gd', 'gf'],
   RUS: ['pts', 'h2h', 'w', 'gd', 'gf'],
   GRE: ['pts', 'h2h', 'gd', 'gf', 'w', 'ag'],
@@ -191,11 +192,12 @@ const BRB = {
       { type: 'ko', name: '2ª fase', after: [0], teams: { list: [{ entry: 'f2' }, { phase: 0, winners: true }], sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['2ª fase'] },
       { type: 'ko', name: '3ª fase', after: [1], teams: { phase: 1, winners: true, sortBy: { rating: true } }, pairing: 'halves', legs: 2, et: false, pens: true, maxRounds: 1, roundNames: ['3ª fase'] },
       { type: 'rr', name: 'Fase de grupos', after: [2], teams: { list: [{ entry: 'g' }, { phase: 2, winners: true }] }, groups: { count: 8, byRating: true, lastPot: { phase: 2, winners: true }, sepCountry: true, sepExempt: { phase: 2, winners: true } }, legs: 2, tiebreak: TB.CONMEBOL, zonesEach: [zone(1, 2, Z.lib, 'Oitavas de final'), zone(3, 3, Z.sula, 'Playoffs da Sul-Americana')] },
-      { type: 'ko', name: 'Mata-mata', after: [3], teams: { phase: 3, perGroup: [1, 2] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
+      { type: 'ko', name: 'Mata-mata', after: [3], teams: { phase: 3, perGroup: [1, 2] }, pairing: 'drawNoSame', groupPhase: 3, seedPairs: true, legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
     ],
     outcomes: [{ label: 'Eliminados na 3ª fase (vão à Sul-Americana)', src: { phase: 2, roundLosers: 0 }, color: Z.sula }, { label: '3ºs colocados (vão à Sul-Americana)', src: { phase: 3, perGroup: [3, 3] }, color: Z.sula }],
     rules: ['47 clubes. 1ª fase (6 clubes), 2ª fase (16) e 3ª fase (8), em ida e volta; os 4 vencedores da 3ª fase completam os 32 da fase de grupos e os 4 eliminados vão à Sul-Americana.',
-      'Fase de grupos: 8 grupos de 4, ida e volta, sorteados em 4 potes (os vindos da 3ª fase no último). Clubes do mesmo país não ficam no mesmo grupo, exceto os vindos da 3ª fase. Os 2 primeiros avançam; o 3º vai aos playoffs da Sul-Americana.',
+      'Fase de grupos: 8 grupos de 4, ida e volta, sorteados em 4 potes (os vindos da 3ª fase no último). Clubes do mesmo país não ficam no mesmo grupo, exceto os vindos da 3ª fase. Os 2 primeiros avançam; o 3º vai aos playoffs da Sul-Americana. Desempate: pontos, confronto direto, saldo e gols marcados.',
+      'Oitavas por sorteio entre 1ºs e 2ºs; clubes que estavam no mesmo grupo não se enfrentam (regra nova de 2027), mas clubes do mesmo país podem.',
       'Mata-mata em ida e volta, sem gol fora (pênaltis no empate). Final em jogo único em campo neutro, com prorrogação e pênaltis.']
   }),
   // Sul-Americana: 1ª fase entre clubes do mesmo país + grupos + playoffs + mata-mata
@@ -208,7 +210,7 @@ const BRB = {
       { type: 'ko', name: 'Mata-mata', after: [2], teams: { list: [{ phase: 1, perGroup: [1, 1] }, { phase: 2, winners: true }] }, pairing: 'wr', legs: 2, et: false, pens: true, final: { legs: 1, neutral: true, et: true, pens: true } }
     ],
     rules: ['1ª fase: 32 clubes dos outros 8 países, em jogo único entre clubes do mesmo país (4º × 1º e 3º × 2º, na casa do melhor).',
-      'Fase de grupos: 12 clubes de Brasil e Argentina + 16 vencedores da 1ª fase + 4 eliminados na 3ª fase da Libertadores; 8 grupos de 4, ida e volta. O 1º vai às oitavas; o 2º joga os playoffs.',
+      'Fase de grupos: 12 clubes de Brasil e Argentina + 16 vencedores da 1ª fase + 4 eliminados na 3ª fase da Libertadores; 8 grupos de 4, ida e volta. O 1º vai às oitavas; o 2º joga os playoffs. Desempate: pontos, confronto direto, saldo e gols marcados.',
       'Playoffs: 2ºs colocados × 3ºs da Libertadores, ida e volta. Oitavas: líderes × vencedores dos playoffs.', 'Mata-mata em ida e volta (pênaltis no empate); final única em campo neutro.']
   })
 };
@@ -741,7 +743,7 @@ add({
   outcomes: [{ label: '3ºs colocados (vão à Sul-Americana)', src: { phase: 0, perGroup: [3, 3] }, color: Z.sula }],
   rules: ['Fase de grupos: 8 grupos de 4, em ida e volta. Os dois primeiros avançam; o 3º vai aos playoffs da Sul-Americana.',
     'Oitavas: os 1ºs (cabeças 1 a 8, pela campanha) enfrentam os 2ºs (9 a 16) por sorteio; o 1º decide em casa.', 'Mata-mata em ida e volta; empate no agregado vai direto aos pênaltis, sem prorrogação. Não existe gol fora.',
-    'Final em jogo único em campo neutro (Montevidéu, 2026), com prorrogação e pênaltis.', 'Desempate nos grupos: pontos, saldo, gols marcados, gols fora.'],
+    'Final em jogo único em campo neutro (Montevidéu, 2026), com prorrogação e pênaltis.', 'Desempate nos grupos: pontos, confronto direto, saldo e gols marcados.'],
   notes: ['As três fases preliminares não são simuladas; o modelo começa na fase de grupos. Os potes do sorteio usam o ranking do site.'],
   sources: [{ t: 'Wikipedia — 2026 Copa Libertadores', u: 'https://en.wikipedia.org/wiki/2026_Copa_Libertadores' }]
 });
@@ -835,9 +837,9 @@ add({
   id: 'ecuador-2026', name: 'LigaPro Serie A 2026 (Equador)', group: 'América do Sul', crest: 'assets/logos/ligapro-equador.png', icon: 'groups', short: '16 clubes · 30 rodadas + hexagonais',
   entries: { main: LG('ECU') }, champion: { phase: 1, group: 0 },
   phases: [
-    league({ name: '1ª fase', tiebreak: TB.CONMEBOL, zones: [zone(1, 6, Z.lib, 'Hexagonal do título'), zone(7, 10, Z.sula, 'Quadrangular da Sul-Americana'), zone(11, 16, Z.rel, 'Hexagonal do rebaixamento')] }),
+    league({ name: '1ª fase', tiebreak: TB.ECU, zones: [zone(1, 6, Z.lib, 'Hexagonal do título'), zone(7, 10, Z.sula, 'Quadrangular da Sul-Americana'), zone(11, 16, Z.rel, 'Hexagonal do rebaixamento')] }),
     { type: 'rr', name: 'Fase final', after: [0], teams: { phase: 0, pos: [1, 16] }, groups: { method: 'pattern', pattern: [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14, 15]], names: ['Hexagonal do título', 'Quadrangular da Sul-Americana', 'Hexagonal do rebaixamento'] },
-      legs: 2, carry: { phase: 0, factors: [1, 1, 1] }, tiebreak: TB.CONMEBOL, groupZones: [[zone(1, 1, Z.lib, 'Campeão')], [zone(1, 1, Z.sula, 'Sul-Americana')], [zone(5, 6, Z.rel, 'Rebaixamento')]] }
+      legs: 2, carry: { phase: 0, factors: [1, 1, 1] }, tiebreak: TB.ECU, groupZones: [[zone(1, 1, Z.lib, 'Campeão')], [zone(1, 1, Z.sula, 'Sul-Americana')], [zone(5, 6, Z.rel, 'Rebaixamento')]] }
   ],
   outcomes: [{ label: 'Rebaixados para a Serie B', src: { phase: 1, group: 2, pos: [5, 6] }, color: Z.rel }],
   rules: ['1ª fase em turno e returno (30 rodadas).', 'Depois, os clubes são divididos mantendo pontos e números: hexagonal do título (1º–6º), quadrangular da Sul-Americana (7º–10º) e hexagonal do rebaixamento (11º–16º), todos em ida e volta.',

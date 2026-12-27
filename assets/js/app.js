@@ -153,13 +153,13 @@ function isLight(hex) {
 }
 
 let toastTimer;
-function toast(html) {
+function toast(html, ms = 2800) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const el = document.createElement('div');
   el.className = 'toast'; el.innerHTML = html;
   document.body.appendChild(el);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.remove(), 2800);
+  toastTimer = setTimeout(() => el.remove(), ms);
 }
 
 /* ================= Modal ================= */
@@ -199,7 +199,7 @@ document.addEventListener('keydown', e => {
 function flushRender() {
   if (!UI.pendingRender) return;
   UI.pendingRender = false;
-  const y = window.scrollY; render(); window.scrollTo(0, y);
+  render();
 }
 
 /* ================= Estado de UI ================= */
@@ -619,7 +619,7 @@ Pages.competicoes = () => {
   return `<section class="page"><div class="wrap">
     <div class="page-head"><div><h1>Competições</h1><p>Os modelos oficiais seguem o regulamento de cada competição (fases, desempates, playoffs, acesso e rebaixamento) e deixam trocar qualquer clube antes do sorteio. Ou crie uma do zero.</p></div>
       <button class="btn btn-lime" data-act="newComp">${I.plus} Nova competição</button></div>
-    ${comps.length ? `<div class="section-head"><h2 style="font-size:22px">Salvas</h2><span class="aside">${comps.length} competiç${comps.length === 1 ? 'ão' : 'ões'}</span></div>
+    ${comps.length ? `<div class="section-head"><h2 style="font-size:22px">Salvas</h2><span class="aside">${comps.length} competiç${comps.length === 1 ? 'ão' : 'ões'} ${bulkBtn('comp')}</span></div>
       <div class="comp-list" style="margin-bottom:44px">${comps.map(compCard).join('')}</div>` : ''}
     ${wcPromoHTML()}
     ${brPromoHTML()}
@@ -867,12 +867,12 @@ function mvHTML(d) {
 }
 function rowsTableHTML(rows, zones = [], legend = true, prev = null) {
   const zoneOf = pos => zones.find(z => pos >= z.from && pos <= z.to);
-  return `<div class="table-wrap"><table class="tbl">
+  return `<div class="table-wrap"><table class="tbl std">
     <thead><tr><th>#</th><th class="l">${rows.length && rows.every(r => (Teams.get(r.id) || {}).nat) ? 'Seleção' : 'Clube'}</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>Últimos</th></tr></thead>
     <tbody>${rows.map((r, i) => {
       const z = zoneOf(i + 1);
       return `<tr><td class="pos ${prev ? 'has-mv' : ''}" style="${z ? `--zc:${z.color}` : ''}">${prev ? `<span class="pw">${prev[r.id] != null ? mvHTML(prev[r.id] - i) : '<span class="mv"></span>'}<span class="pn">${i + 1}</span></span>` : i + 1}</td>
-        <td class="l"><span class="team">${crest(r.id, 24)}${esc(nameOf(r.id))}</span></td>
+        <td class="l"><span class="team">${crest(r.id, 24)}<span class="tn">${esc(nameOf(r.id))}</span></span></td>
         <td class="pts">${r.p}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp}</td><td>${r.gc}</td><td>${r.sg > 0 ? '+' : ''}${r.sg}</td>
         <td><span class="form">${r.form.map(f => `<i class="${f}">${f}</i>`).join('')}</span></td></tr>`;
     }).join('')}</tbody></table></div>
@@ -895,7 +895,7 @@ function gameRow(item, c) {
   if (tie && tie.rule && !tie.rule.pens && tie.better && !tie.bo3 && leg === tie.m.length - 1 && !m.played) meta.push(`empate classifica ${shortOf(tie.better)}`);
   const needPen = m.played && L && Engine.needsPens(L, m.hg, m.ag);
   const inp = (side, v, label) => `<input class="si" type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-inp="score" data-id="${m.id}" data-side="${side}" value="${v ?? ''}" ${editable ? '' : 'disabled'} aria-label="${esc(label)}">`;
-  return `<div class="game ${m.played ? 'done' : ''} ${needPen && !m.pen ? 'warn' : ''}">
+  return `<div data-key="${m.id}" class="game ${m.played ? 'done' : ''} ${needPen && !m.pen ? 'warn' : ''}">
     <span class="tm r"><span class="${hw ? 'w' : ''}">${esc(nameOf(m.h))}</span>${crest(m.h, 26)}</span>
     <span class="score-in">${inp('h', m.played ? m.hg : '', `Gols ${nameOf(m.h)}`)}<span class="x">×</span>${inp('a', m.played ? m.ag : '', `Gols ${nameOf(m.a)}`)}</span>
     <span class="tm">${crest(m.a, 26)}<span class="${aw ? 'w' : ''}">${esc(nameOf(m.a))}</span></span>
@@ -921,7 +921,7 @@ function roundPick(c, tab) {
   const d = dates[st.date];
   const pos = idx.indexOf(st.date);
   const short = l => (tab && c.reg ? l.replace(c.spec[+tab.slice(1)].name + ' · ', '').replace(/^./, ch => ch.toUpperCase()) : l);
-  const nav = `<div class="round-nav">
+  const nav = `<div class="round-nav" data-key="nav">
       <span class="title">${esc(short(d.label))}</span>
       <span class="navb">
         ${d.items.some(x => !x.m.played) ? `<button class="btn btn-dark btn-sm" data-act="simDate">${I.dice} ${tab ? 'Simular a rodada' : 'Simular os jogos que faltam'}</button>` : ''}
@@ -1006,7 +1006,7 @@ function bracketStageHTML(c, ko, i) {
       if (t.w && t.better && ga === gb && !lastM.pen) notes.push('melhor campanha');
     }
     const cls = id => t.w ? (t.w === id ? 'won' : 'lost') : '';
-    return `<button class="tie ${isFinal ? 'final' : ''}" data-act="${any ? 'openMatch' : 'playOne'}" data-id="${(t.m.slice().reverse().find(m => m.played) || t.m[0]).id}">
+    return `<button data-key="t${t.m[0].id}" class="tie ${isFinal ? 'final' : ''}" data-act="${any ? 'openMatch' : 'playOne'}" data-id="${(t.m.slice().reverse().find(m => m.played) || t.m[0]).id}">
       <div class="ln ${cls(t.a)}">${crest(t.a, 20)}<span>${esc(nameOf(t.a))}</span><b>${any ? ga : ''}</b></div>
       <div class="ln ${cls(t.b)}">${crest(t.b, 20)}<span>${esc(nameOf(t.b))}</span><b>${any ? gb : ''}</b></div>
       ${notes.length ? `<div class="note">${notes.join(' · ')}</div>` : ''}
@@ -1057,9 +1057,9 @@ function confirmHTML(c, i) {
   if (c.brs) return `<div class="panel empty"><h3>${esc(c.spec[i].name)}</h3><p>Esta fase começa sozinha quando ${esc(BR.waitingFor(Store.d, c) || 'a Libertadores chegar lá')}: os clubes que caem da Libertadores entram automaticamente.</p></div>`;
   const spec = c.spec[i], cf = spec.confirm, ids = c.entries[cf.role] || [];
   const ready = Reg.awaiting(c) === i;
-  const nl = cf.kind === 'nl';
+  const nl = cf.kind === 'nl', from = nl ? null : Conmebol.source(c, cf.role);
   const libs = nl ? Store.d.comps.filter(x => x.reg && (x.template === 'unl-2627' || x.template === 'unl-next') && x.stages[0] && Reg.stageDone(x, 0))
-    : Store.d.comps.filter(x => x.reg && x.template === 'libertadores-2026' && x.stages[0] && Reg.stageDone(x, 0));
+    : Store.d.comps.filter(x => x.reg && !x.brs && x.template === from.tpl && x.stages[from.phase] && Reg.stageDone(x, from.phase));
   const what = nl ? 'seleções' : 'clubes';
   return `<div class="panel">
     <div class="section-head" style="margin-bottom:6px"><h3>${esc(spec.name)}: ${esc(cf.label)}</h3><span class="aside">${ids.length} ${what} · clique para trocar</span></div>
@@ -1068,7 +1068,7 @@ function confirmHTML(c, i) {
       : (ready ? 'A fase anterior terminou. Confira os clubes que entram agora e confirme para montar os confrontos.' : 'Esta fase começa quando a anterior terminar. Você já pode ajustar os clubes que vão entrar.')}</p>
     ${nl && !ready ? '' : `<div class="picker-grid">${ids.map((id, k) => `<button class="pick-team slot" data-act="guestSlot" data-phase="${i}" data-i="${k}">${crest(id, 26)}<span>${esc(nameOf(id))}</span><span class="o">${Teams.get(id) ? ovr(Teams.get(id)) : '–'}</span></button>`).join('')}</div>`}
     <div class="modal-foot">
-      ${nl && !ready ? '' : libs.length ? `<select class="lg-select" data-inp="guestImport" data-phase="${i}"><option value="">${nl ? 'Importar de uma Liga das Nações salva…' : 'Importar 3ºs de uma Libertadores salva…'}</option>${libs.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>` : `<span class="hint">${nl ? 'Dica: se você tiver uma Liga das Nações da UEFA salva com a fase de ligas encerrada, dá para importar dela.' : 'Dica: se você tiver uma Libertadores salva com a fase de grupos encerrada, dá para importar os 3ºs colocados dela.'}</span>`}
+      ${nl && !ready ? '' : libs.length ? `<select class="lg-select" data-inp="guestImport" data-phase="${i}"><option value="">${nl ? 'Importar de uma Liga das Nações salva…' : `Importar ${from.what} de uma Libertadores salva…`}</option>${libs.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>` : `<span class="hint">${nl ? 'Dica: se você tiver uma Liga das Nações da UEFA salva com a fase de ligas encerrada, dá para importar dela.' : 'Dica: se você tiver uma Libertadores salva com a fase de grupos encerrada, dá para importar os 3ºs colocados dela.'}</span>`}
       ${ready ? `<button class="btn btn-lime" data-act="guestConfirm" data-phase="${i}">Confirmar e montar ${esc(spec.name.toLowerCase())}</button>` : ''}
     </div>
   </div>`;
@@ -1415,7 +1415,7 @@ Pages.clubes = () => {
           <p>Vantagem de quem joga em casa. Não vale em campo neutro.</p></div>
         <div class="slider-row"><label>Média de gols <span id="goalsLbl">${goalsLabel(set.goals)}</span></label>
           <input type="range" min="0.7" max="1.4" step="0.05" value="${set.goals}" data-inp="setting" data-k="goals" aria-label="Média de gols">
-          <p>Nível geral de gols. O padrão dá cerca de 2,2 por jogo entre times parecidos.</p></div>
+          <p>Nível geral de gols. O padrão dá cerca de 2,5 por jogo, como no Brasileirão de 2025.</p></div>
         <div class="slider-row"><label>Efeito da altitude <span id="altLbl">${altLabel(set.altitude)}</span></label>
           <input type="range" min="0" max="2" step="0.1" value="${set.altitude}" data-inp="setting" data-k="altitude" aria-label="Efeito da altitude">
           <p>Vantagem extra de quem joga em casa muito acima do visitante (La Paz, Quito, Cusco, Bogotá, Toluca…). A altitude de cada clube fica em Editar.</p></div>
@@ -1425,23 +1425,23 @@ Pages.clubes = () => {
       ${leagueSelect('clubs', S.filter)}
       <input class="search" type="text" data-inp="clubSearch" placeholder="Buscar clube ou seleção" value="${esc(S.search)}" style="margin-left:auto">
     </div>
-    <div class="table-wrap"><table class="tbl" id="clubTable">
+    <div class="table-wrap"><table class="tbl clubs-tbl" id="clubTable">
       <thead><tr><th title="${natView ? 'Posição no ranking FIFA' : ''}">${natView ? 'FIFA' : '#'}</th><th class="l">${natView ? 'Seleção' : 'Time'}</th><th class="l">${natView ? 'Confederação' : 'Liga'}</th><th>ATA</th><th>DEF</th><th>OVR</th><th></th></tr></thead>
       <tbody>${list.map((t, i) => `<tr data-row="${t.id}">
         <td class="pos">${natView ? (t.fifaRank || '–') : i + 1}</td>
-        <td class="l"><span class="team">${crest(t, 28)}${esc(t.name)}${t.edited ? '<i class="edited" title="Editado por você"></i>' : ''}</span></td>
+        <td class="l"><span class="team">${crest(t, 28)}<span class="tn">${esc(t.name)}</span>${t.edited ? '<i class="edited" title="Editado por você"></i>' : ''}</span></td>
         <td class="l"><span class="lg-tag">${esc(LEAGUES[t.league] || t.league)}</span></td>
         <td><input class="num" type="number" min="40" max="99" value="${t.atk}" data-inp="rating" data-id="${t.id}" data-k="atk" aria-label="Ataque ${esc(t.name)}"></td>
         <td><input class="num" type="number" min="40" max="99" value="${t.def}" data-inp="rating" data-id="${t.id}" data-k="def" aria-label="Defesa ${esc(t.name)}"></td>
         <td><span class="ovr-badge" data-ovr="${t.id}">${ovr(t)}</span></td>
-        <td><button class="btn btn-ghost btn-sm" data-act="editTeam" data-id="${t.id}">${I.edit} Editar</button></td>
+        <td><button class="btn btn-ghost btn-sm" data-act="editTeam" data-id="${t.id}">${I.edit} <span class="lbl">Editar</span></button></td>
       </tr>`).join('')}</tbody></table></div>
     <div class="modal-foot"><span class="hint">${list.length} ${natView ? 'seleções' : 'times'} · alterações salvas automaticamente</span>
       <button class="btn btn-ghost btn-sm btn-danger" data-act="resetTeams">Restaurar todos os clubes ao padrão</button></div>
   </div></section>`;
 };
 const altLabel = v => (+v === 0 ? 'desligado' : `${(+v).toFixed(1)}×`);
-const goalsLabel = v => `≈ ${(2.24 * v).toFixed(1).replace('.', ',')} por jogo`;
+const goalsLabel = v => `≈ ${(2.48 * v).toFixed(1).replace('.', ',')} por jogo`;
 const chaosLabel = v => v <= 15 ? `${v} · realista` : v <= 40 ? `${v} · equilibrado` : v <= 70 ? `${v} · imprevisível` : `${v} · caos total`;
 const homeLabel = v => (+v === 0 ? 'sem mando' : +v < 0.8 ? `${(+v).toFixed(1)}× · fraca` : +v <= 1.2 ? `${(+v).toFixed(1)}× · normal` : `${(+v).toFixed(1)}× · caldeirão`);
 
@@ -1502,6 +1502,11 @@ const pickerGrid = (list, cur) => list.map(t => `<button class="pick-team ${t.id
 /* ================= Desfazer =================
    Antes de cada ação que muda resultados guardamos uma cópia da competição (só nesta sessão do navegador). */
 const UNDO_MAX = 25;
+function bulkRefresh() {
+  const l = Modal.el && Modal.el.querySelector('.bulk-list'), y = l ? l.scrollTop : 0;
+  Modal.refresh();
+  const n = Modal.el && Modal.el.querySelector('.bulk-list'); if (n) n.scrollTop = y;
+}
 const undoStack = c => (UI.undo[c.id] = UI.undo[c.id] || []);
 function pushUndo(c, label) {
   const st = undoStack(c);
@@ -1523,6 +1528,23 @@ function undoComp(c) {
   toast(`Desfeito: ${esc(last.label)}.`);
 }
 const stepLabel = c => { try { return c.reg ? Reg.currentLabel(c) : 'rodada'; } catch (e) { return 'rodada'; } };
+
+/* ================= Excluir vários de uma vez ================= */
+// kind: 'br' (temporadas do Modo Brasil), 'wc' (ciclos da Copa) ou 'comp' (competições salvas)
+const BULK = {
+  br: { title: 'Excluir temporadas', one: 'temporada', many: 'temporadas', list: () => BR.seasons(Store.d).slice().sort((a, b) => b.year - a.year), sub: s => `${BR.compsOf(Store.d, s).length} competições · ${Math.round(BR.progress(Store.d, s) * 100)}% concluída`, del: s => BR.removeSeason(Store.d, s) },
+  wc: { title: 'Excluir ciclos', one: 'ciclo', many: 'ciclos', list: () => (Store.d.cycles || []).slice().sort((a, b) => b.created - a.created), sub: c => `Sede${c.hosts.length > 1 ? 's' : ''}: ${c.hosts.map(nameOf).join(', ')}`, del: c => WC.removeCycle(Store.d, c) },
+  comp: { title: 'Excluir competições', one: 'competição', many: 'competições', list: () => Store.d.comps.filter(c => !c.cycle && !c.brs).reverse(), sub: c => (c.champion ? `Campeão: ${nameOf(c.champion)}` : `${Math.round(Engine.progress(c) * 100)}% concluída`), del: c => { Store.d.comps = Store.d.comps.filter(x => x !== c); } }
+};
+const bulkBtn = kind => `<button class="btn btn-ghost btn-sm btn-danger" data-act="bulkOpen" data-v="${kind}">Excluir ${BULK[kind].many}</button>`;
+function bulkHTML() {
+  const B = UI.bulk, K = BULK[B.kind], items = K.list(), n = B.sel.size, all = n === items.length;
+  return `<div class="modal-head"><h3>${K.title}</h3><button class="close" data-act="close" aria-label="Fechar">${I.x}</button></div>
+    <label class="bulk-row bulk-all"><input type="checkbox" data-act="bulkAll" ${all ? 'checked' : ''}><span><b>Selecionar tudo</b><small>${items.length} no total</small></span></label>
+    <div class="bulk-list">${items.map(x => `<label class="bulk-row"><input type="checkbox" data-act="bulkOne" data-id="${x.id}" ${B.sel.has(x.id) ? 'checked' : ''}><span><b>${esc(x.name)}</b><small>${esc(K.sub(x))}</small></span></label>`).join('')}</div>
+    <p class="hint" style="margin-top:12px">As outras partes do site não mudam. Logo depois de excluir, dá para desfazer pelo aviso no rodapé.</p>
+    <div class="modal-foot"><button class="btn btn-ghost btn-sm" data-act="close">Cancelar</button><button class="btn btn-dark bulk-go" data-act="bulkGo" ${n ? '' : 'disabled'}>Excluir ${n || ''} ${n === 1 ? K.one : K.many}</button></div>`;
+}
 
 /* ================= Ações ================= */
 const saveComp = () => { Store.save(); render(); };
@@ -1687,6 +1709,21 @@ const Actions = {
     if (!confirm('Fazer um novo sorteio? Todos os resultados serão apagados.')) return;
     pushUndo(c, 'novo sorteio'); Engine.redraw(c); UI.comp[c.id].date = null; saveComp(); toast('Novo sorteio feito.');
   },
+  bulkOpen: el => { UI.bulk = { kind: el.dataset.v, sel: new Set() }; Modal.open(bulkHTML); },
+  bulkAll: el => { const items = BULK[UI.bulk.kind].list(); UI.bulk.sel = new Set(el.checked ? items.map(x => x.id) : []); bulkRefresh(); },
+  bulkOne: el => { const S = UI.bulk.sel; if (el.checked) S.add(el.dataset.id); else S.delete(el.dataset.id); bulkRefresh(); },
+  bulkGo: () => {
+    const B = UI.bulk, K = BULK[B.kind], gone = K.list().filter(x => B.sel.has(x.id));
+    if (!gone.length) return;
+    UI.bulkUndo = JSON.stringify({ comps: Store.d.comps, cycles: Store.d.cycles, brSeasons: Store.d.brSeasons });
+    gone.forEach(K.del); Store.save(); Modal.close(); render();
+    toast(`${gone.length} ${gone.length === 1 ? K.one : K.many} fora da lista. <button class="toast-btn" data-act="bulkUndo">Desfazer</button>`, 12000);
+  },
+  bulkUndo: () => {
+    if (!UI.bulkUndo) return;
+    Object.assign(Store.d, JSON.parse(UI.bulkUndo)); UI.bulkUndo = null;
+    Store.save(); render(); toast('Tudo de volta.');
+  },
   compDelete: () => {
     const c = currentComp();
     if (!confirm(`Excluir "${c.name}"? Não dá para desfazer.`)) return;
@@ -1764,9 +1801,7 @@ function rerenderKeepFocus(forceKey) {
   setTimeout(() => {
     const a = document.activeElement;
     const key = forceKey || (a && a.dataset && a.dataset.id && a.dataset.side ? [a.dataset.id, a.dataset.side] : null);
-    const y = window.scrollY;
     render();
-    window.scrollTo(0, y);
     if (key) {
       const n = document.querySelector(`[data-id="${key[0]}"][data-side="${key[1]}"]`);
       if (n && !n.disabled) { n.focus({ preventScroll: true }); n.select(); }
@@ -1783,10 +1818,11 @@ const Inputs = {
       if (!WC.importNL(c, L)) { toast('Essa Liga das Nações não tem seleções suficientes fora das 2 primeiras dos grupos.'); el.value = ''; return; }
       Store.save(); render(); return toast(`Seleções de <b>${esc(L.name)}</b> importadas.`);
     }
-    const ids = Reg.resolve(L, { phase: 0, perGroup: [3, 3] }).filter(id => !Object.entries(c.entries).some(([r, l]) => r !== role && l.includes(id)));
+    const from = Conmebol.source(c, role);
+    const ids = Reg.resolve(L, from.src).filter(id => !Object.entries(c.entries).some(([r, l]) => r !== role && l.includes(id)));
     if (ids.length < c.spec[i].confirm.count) { toast('Essa Libertadores não tem clubes suficientes disponíveis.'); el.value = ''; return; }
     c.entries[role] = ids.slice(0, c.spec[i].confirm.count);
-    Store.save(); render(); toast(`3ºs colocados de <b>${esc(L.name)}</b> importados.`);
+    Store.save(); render(); toast(`Clubes de <b>${esc(L.name)}</b> importados: ${from.what}.`);
   },
   evoSrc: (el, type) => { if (type !== 'change') return; UI.comp[currentComp().id].evoSrc = el.value; render(); },
   leagueSel: el => {
@@ -1911,6 +1947,65 @@ document.addEventListener('click', e => {
   if (isText && type === 'input') fn(el, type);
 }));
 
+/* ================= Atualizar a tela sem pular ================= */
+// identidade de um elemento: jogos e campos têm id próprio; o resto casa por tipo e primeira classe
+const nodeKey = n => (n.nodeType !== 1 ? '' : n.dataset.key ? 'k' + n.dataset.key : n.dataset.side ? `i${n.dataset.id}|${n.dataset.side}` : '');
+const alike = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && nodeKey(a) === nodeKey(b) && (a.getAttribute('class') || '').split(' ')[0] === (b.getAttribute('class') || '').split(' ')[0]));
+function morphNode(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  const oldVal = a.getAttribute('value');
+  [...a.attributes].forEach(x => { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+  [...b.attributes].forEach(x => { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+  if (a.tagName === 'INPUT') {
+    const v = b.getAttribute('value') || '';
+    // placar pela metade (só um dos números digitado) continua no campo
+    if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked');
+    else if (a.type !== 'file' && (v || oldVal) && a.value !== v) a.value = v;
+    return;
+  }
+  morphKids(a, b);
+  if (a.tagName === 'SELECT') { const i = [...b.options].findIndex(o => o.hasAttribute('selected')); a.selectedIndex = Math.max(0, i); }
+}
+function morphKids(a, b) {
+  let cur = a.firstChild;
+  [...b.childNodes].forEach(want => {
+    let hit = cur;
+    while (hit && !alike(hit, want)) hit = hit.nextSibling;
+    if (!hit) { a.insertBefore(want, cur); return; }
+    while (cur !== hit) { const next = cur.nextSibling; cur.remove(); cur = next; }
+    morphNode(hit, want);
+    cur = hit.nextSibling;
+  });
+  while (cur) { const next = cur.nextSibling; cur.remove(); cur = next; }
+}
+function morphInto(el, html) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  morphKids(el, t.content);
+}
+// o jogo em que a pessoa está mexendo fica parado no mesmo ponto da tela, mesmo se algo acima mudar de altura
+document.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('#app [data-key]'); UI.touched = k ? k.dataset.key : null; }, true);
+document.addEventListener('focusin', e => { const k = e.target.closest && e.target.closest('#app [data-key]'); if (k) UI.touched = k.dataset.key; });
+const findK = k => [...document.querySelectorAll('#app [data-key]')].find(n => n.dataset.key === k);
+function grabAnchor() {
+  const el = UI.touched && findK(UI.touched);
+  if (!el) return null;
+  const b = el.getBoundingClientRect();
+  return b.bottom > 0 && b.top < window.innerHeight ? { k: UI.touched, top: b.top } : null;
+}
+function holdAnchor(a) {
+  const el = findK(a.k); if (!el) return;
+  const d = el.getBoundingClientRect().top - a.top;
+  if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+}
+// jogos ao lado da tabela: sem barra própria. Se a lista for mais alta que a tela, ela rola junto com a página
+function fitLive() {
+  document.querySelectorAll('.live-games').forEach(g => {
+    g.style.setProperty('--live-top', `${Math.min(76, window.innerHeight - g.offsetHeight - 16)}px`);
+  });
+}
+window.addEventListener('resize', fitLive);
+
 /* ================= Rotas ================= */
 function render() {
   if (!Store.d) return;   // ainda carregando os dados
@@ -1919,11 +2014,12 @@ function render() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const page = parts[0] || '';
   const app = $('#app');
-  // listas com rolagem própria (jogos ao lado da tabela, barras de abas) mantêm a posição ao redesenhar
-  const KEEP = '.live-games, .br-tabs, .tabs, .table-wrap';
-  const keepKey = location.hash;
-  const kept = UI.keptHash === keepKey ? [...app.querySelectorAll(KEEP)].map(el => [el.scrollTop, el.scrollLeft]) : [];
-  UI.keptHash = keepKey;
+  // mesma tela de antes? então só troca o que mudou (não recria campos, não perde foco nem rolagem)
+  const tabOf = page === 'c' ? (UI.comp[parts[1]] || {}).tab : page === 'copa' && parts[1] ? (UI.wc[parts[1]] || {}).tab : '';
+  const viewKey = `${location.hash}|${tabOf || ''}`;
+  const same = !!page && page !== 'partida' && UI.viewKey === viewKey;
+  const anchor = same ? grabAnchor() : null;
+  const put = html => { if (same) morphInto(app, html); else app.innerHTML = html; };
   // modo Copa: a força das seleções acompanha o ranking do ciclo (só dentro do ciclo)
   const cyId = page === 'c' ? (Store.d.comps.find(x => x.id === parts[1]) || {}).cycle : page === 'copa' ? parts[1] : null;
   const cyB = cyId && (Store.d.cycles || []).find(x => x.id === cyId);
@@ -1934,15 +2030,18 @@ function render() {
     if (brB) BR.apply(brB, page === 'c' ? Store.d.comps.find(x => x.id === parts[1]) : null);
     else Engine.setBoost(cyB ? WC.boost(Store.d, cyB) : null);
   } catch (e) { Engine.setBoost(null); Engine.setChaosAdd(0); }
-  if (page === '') app.innerHTML = Pages.home();
-  else if (page === 'partida') app.innerHTML = Pages.partida();
-  else if (page === 'competicoes') app.innerHTML = Pages.competicoes();
-  else if (page === 'c') app.innerHTML = Pages.comp(parts[1]);
-  else if (page === 'copa') app.innerHTML = Pages.copa(parts[1]);
-  else if (page === 'brasil') app.innerHTML = Pages.brasil(parts[1], parts[2]);
-  else if (page === 'clubes') app.innerHTML = Pages.clubes();
-  else app.innerHTML = Pages.home();
-  if (kept.length) app.querySelectorAll(KEEP).forEach((el, n) => { if (kept[n]) { el.scrollTop = kept[n][0]; el.scrollLeft = kept[n][1]; } });
+  if (page === '') put(Pages.home());
+  else if (page === 'partida') put(Pages.partida());
+  else if (page === 'competicoes') put(Pages.competicoes());
+  else if (page === 'c') put(Pages.comp(parts[1]));
+  else if (page === 'copa') put(Pages.copa(parts[1]));
+  else if (page === 'brasil') put(Pages.brasil(parts[1], parts[2]));
+  else if (page === 'clubes') put(Pages.clubes());
+  else put(Pages.home());
+  const tabNow = page === 'c' ? (UI.comp[parts[1]] || {}).tab : page === 'copa' && parts[1] ? (UI.wc[parts[1]] || {}).tab : '';
+  UI.viewKey = `${location.hash}|${tabNow || ''}`;
+  fitLive();
+  if (anchor) holdAnchor(anchor);
   document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.r === (page === 'c' ? (((Store.d.comps.find(x => x.id === parts[1]) || {}).cycle) ? 'copa' : ((Store.d.comps.find(x => x.id === parts[1]) || {}).brs) ? 'brasil' : 'competicoes') : page)));
   if (page === '') heroDemo();
   // gráfico de evolução: em telas estreitas, rola até a rodada atual
@@ -1957,6 +2056,7 @@ wcInit();
 brInit();
 (async () => {
   await Store.load();
+  Store.d.comps.forEach(Conmebol.fix);
   Teams.refresh();
   Engine.configure({ getTeam: id => Teams.get(id), settings: Store.d.settings });
   render();

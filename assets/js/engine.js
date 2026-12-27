@@ -44,8 +44,8 @@ const Engine = (() => {
   function baseLambdas(h, a, neutral) {
     const chaos = Math.min(100, settings.chaos + chaosAdd) / 100;
     const k = 0.047 * (1 - chaos * 0.45);
-    const base = 1.0 * (settings.goals ?? 1);
-    const hadv = neutral ? 0 : 0.13 * settings.homeAdv;
+    const base = 1.1 * (settings.goals ?? 1);
+    const hadv = neutral ? 0 : 0.21 * settings.homeAdv;
     // diferença de força "saturada": um gigante contra um pequeno não vira goleada todo jogo
     const sat = d => 34 * Math.tanh(d / 34);
     // altitude: quem joga em casa muito acima do visitante ganha vantagem extra (La Paz, Quito, Cusco, Bogotá...)

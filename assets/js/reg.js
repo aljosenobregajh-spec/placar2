@@ -939,3 +939,22 @@ const Reg = (() => {
 
   return { setRankHook, overallOrder, resolve, awaiting, confirm, finished, create, advance, step, simulateAll, playOne, clearResults, redraw, progress, rank, stageDone, wouldDiscard, invalidate, currentStage, currentLabel, outcomes, dependents };
 })();
+
+/* Regras da Conmebol: competições criadas antes da atualização passam a usar as novas, se a fase ainda não acabou.
+   O que já foi decidido não muda. */
+const Conmebol = {
+  is: c => /^(libertadores|sudamericana)-/.test(c.template || ''),
+  fix(c) {
+    if (!c || !c.reg || !Conmebol.is(c)) return;
+    c.spec.forEach((sp, i) => {
+      if (sp.type === 'rr' && !Reg.stageDone(c, i)) sp.tiebreak = ['pts', 'h2h', 'gd', 'gf'];
+      if (c.template === 'libertadores-2027' && sp.type === 'ko' && sp.pairing === 'wr' && !c.stages[i]) Object.assign(sp, { pairing: 'drawNoSame', groupPhase: 3, seedPairs: true });
+    });
+  },
+  // de onde sai cada lista de clubes que a Sul-Americana recebe da Libertadores
+  source(sula, role) {
+    if (sula.template === 'sudamericana-2027') return role === 'libF3' ? { tpl: 'libertadores-2027', phase: 2, src: { phase: 2, roundLosers: 0 }, what: 'eliminados da 3ª fase' } : { tpl: 'libertadores-2027', phase: 3, src: { phase: 3, perGroup: [3, 3] }, what: '3ºs colocados' };
+    return { tpl: 'libertadores-2026', phase: 0, src: { phase: 0, perGroup: [3, 3] }, what: '3ºs colocados' };
+  }
+};
+globalThis.Conmebol = Conmebol;

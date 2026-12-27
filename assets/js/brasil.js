@@ -82,6 +82,7 @@ const BR = (() => {
   }
   // temporadas criadas antes das copas regionais: monta as duas com o que der
   function ensure(d, s) {
+    if (s) compsOf(d, s).forEach(Conmebol.fix);
     if (!s || (s.rosters.NE && s.rosters.VERDE)) return mkRegional(d, s);
     const prev = s.prev && season(d, s.prev);
     const R = prev && Reg.finished(part(d, prev, 'A') || {}) ? regionalRosters(d, prev, s.rosters) : { NE: B27.NE.slice(), VERDE: JSON.parse(JSON.stringify(B27.VERDE)) };
@@ -310,18 +311,23 @@ const BR = (() => {
   // a cada virada de ano a força muda um pouco: campanha na série, títulos, acesso e queda.
   // O ajuste antigo perde 30% por ano e o total fica entre −6 e +6 (a força de um clube vai de ~45 a ~90).
   const BOOST_MAX = 6, KEEP = 0.7;
+  // O que conta é a surpresa: posição final comparada com a ordem de força do site (sem ajustes).
+  // Favorito que confirma não ganha nada; quem termina acima do esperado sobe, quem decepciona cai.
   function evolve(d, s, R) {
     const prev = s.boost || {}, delta = {};
+    const base = rating;   // aqui os ajustes da temporada já foram desligados: é a força da tela Clubes
+    const surprise = (o, w) => { const ex = o.slice().sort((x, y) => base(y) - base(x)), at = {}; ex.forEach((id, k) => { at[id] = k; }); o.forEach((id, p) => add(id, 2 * w * (at[id] - p) / Math.max(1, o.length - 1))); };
+    // título vale mais para quem não era favorito (cheio a partir do 5º mais forte; zero para o mais forte)
+    const title = (c, v) => { const all = uniq(Object.values(c.entries).flat()).sort((x, y) => base(y) - base(x)); add(c.champion, v * Math.min(1, all.indexOf(c.champion) / 4)); };
     const add = (id, v) => { if (id) delta[id] = (delta[id] || 0) + v; };
     const series = [['A', 1.2], ['B', 0.8], ['C', 0.6]];
     series.forEach(([k, w]) => {
       const c = part(d, s, k); if (!c) return;
-      const o = k === 'C' ? finalOrder(c) : tableOrder(c), n = o.length;
-      o.forEach((id, p) => add(id, w * (0.5 - p / Math.max(1, n - 1))));
+      surprise(k === 'C' ? finalOrder(c) : tableOrder(c), w);
     });
-    foreign(d, s).forEach(c => { const o = tableOrder(c), n = o.length; o.forEach((id, p) => add(id, 1.0 * (0.5 - p / Math.max(1, n - 1)))); });
+    foreign(d, s).forEach(c => surprise(tableOrder(c), 1.0));
     const Dc = part(d, s, 'D'); if (Dc) finalOrder(Dc).slice(0, 16).forEach((id, p) => add(id, 0.4 * (1 - p / 15)));
-    ['A', 'CDB', 'LIB', 'SULA'].forEach(k => { const c = part(d, s, k); if (c && c.champion) add(c.champion, k === 'LIB' ? 0.8 : 0.5); });
+    ['A', 'CDB', 'LIB', 'SULA'].forEach(k => { const c = part(d, s, k); if (c && c.champion) title(c, k === 'LIB' ? 0.8 : 0.5); });
     const m = R.moves;
     [...m.upB, ...m.upC, ...m.upD].forEach(id => add(id, 0.4));
     [...m.relA, ...m.relB, ...m.relC].forEach(id => add(id, -0.4));

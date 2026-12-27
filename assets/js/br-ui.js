@@ -53,7 +53,7 @@ function brListPage() {
   const ss = BR.seasons(Store.d).slice().sort((a, b) => b.year - a.year);
   return `<section class="page"><div class="wrap">
     <div class="page-head"><div><h1>Modo Brasil</h1><p>Começa em 2027 com os clubes reais de cada série e copa. Cada aba se simula sozinha; ao fim do ano, acessos, rebaixamentos e vagas montam a temporada seguinte.</p></div>
-      ${ss.length ? '' : `<button class="btn btn-lime" data-act="brNew">${I.plus} Começar 2027</button>`}</div>
+      ${ss.length ? bulkBtn('br') : `<button class="btn btn-lime" data-act="brNew">${I.plus} Começar 2027</button>`}</div>
     ${ss.length ? `<div class="comp-list">${ss.map(brSeasonCard).join('')}</div>${brHallHTML()}`
     : `<div class="panel empty"><h3>Nenhuma temporada criada</h3><p>A temporada 2027 sai montada com as Séries A, B, C (24 clubes) e D (96), a Copa do Brasil, a Libertadores, a Sul-Americana e os 27 estaduais.</p><p style="margin-top:14px"><button class="btn btn-dark" data-act="brNew">Começar 2027</button></p></div>`}
   </div></section>`;
@@ -88,14 +88,14 @@ function brMovesHTML(s) {
 // ajustes de força desta temporada (só valem no Modo Brasil)
 function brBoostHTML(s) {
   const B = BR.boostFor(s, null), ks = Object.keys(B).filter(k => Math.abs(B[k]) >= 0.1);
-  if (!ks.length) return `<p class="hint" style="margin-top:22px">Força dos clubes: em ${s.year} todos começam com a força normal do site. A cada virada de ano, a força muda um pouco (campanha, títulos, acesso e queda), só dentro deste modo.</p>`;
+  if (!ks.length) return `<p class="hint" style="margin-top:22px">Força dos clubes: em ${s.year} todos começam com a força normal do site. A cada virada de ano, a força muda um pouco: sobe quem superou o esperado e cai quem decepcionou, só dentro deste modo.</p>`;
   const up = ks.filter(k => B[k] > 0).sort((a, b) => B[b] - B[a]).slice(0, 8), dn = ks.filter(k => B[k] < 0).sort((a, b) => B[a] - B[b]).slice(0, 8);
   const v = x => `${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')}`;
   const li = (id, cls) => `<li>${crest(id, 20)}<span class="nm">${esc(nameOf(id))}</span><small class="${cls}">${v(B[id])}</small></li>`;
   return `<div class="section-head" style="margin-top:28px"><h3>Força em ${s.year}</h3><span class="aside">${ks.length} clubes com ajuste</span></div>
     <div class="br-berths"><div class="wc-block"><h4 style="margin-bottom:8px">Em alta</h4><ul class="br-list">${up.map(id => li(id, 'wc-up')).join('')}</ul></div>
       <div class="wc-block"><h4 style="margin-bottom:8px">Em baixa</h4><ul class="br-list">${dn.map(id => li(id, 'wc-down')).join('')}</ul></div></div>
-    <p class="hint" style="margin-top:12px">Só dentro do Modo Brasil. Soma duas coisas: o ajuste acumulado (campanha, títulos, acesso e queda; perde 30% por ano e fica entre −${BR.BOOST_MAX} e +${BR.BOOST_MAX}) e a fase do ano, sorteada a cada temporada (até ±4). Quem joga Libertadores ou Sul-Americana perde 1 de força nas competições nacionais (rodízio do elenco), e o fator zebra é 20 pontos maior que no resto do site.</p>`;
+    <p class="hint" style="margin-top:12px">Só dentro do Modo Brasil. Soma duas coisas: o ajuste acumulado (sobe quem vai melhor do que a sua força indicava, cai quem decepciona; título, acesso e queda também contam; perde 30% por ano e fica entre −${BR.BOOST_MAX} e +${BR.BOOST_MAX}) e a fase do ano, sorteada a cada temporada (até ±4). Quem joga Libertadores ou Sul-Americana perde 1 de força nas competições nacionais (rodízio do elenco), e o fator zebra é 20 pontos maior que no resto do site.</p>`;
 }
 function brSeasonPage(id, sub) {
   const s = brSeason(id);
